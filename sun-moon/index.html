@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Солнце и Луна</title>
+<meta name="claude:search" content="Астрономический дашборд на русском языке: восход и заход Солнца, продолжительность дня и ночи и фазы Луны для Ташкента и Санкт-Петербурга. Можно выбрать город кнопкой и любую дату, сравнить города на графиках неба за сутки и за год, увидеть таймер до заката или восхода, дугу пути Солнца, календарь равноденствий, солнцестояний и затмений, посмотреть лунный календарь и сворачиваемую таблицу за месяц. Луна показана реалистично по снимкам с текущей фазой. Тёмный фон. Календарь восходов и заходов, альманах.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12152b;--ink:#eef0fb;--mute:#a9afcf;--line:color-mix(in srgb,var(--bg) 82%,#fff);--soft:color-mix(in srgb,var(--bg) 90%,#fff);--tas:#e0692a;--spb:#5484e8}
+*{box-sizing:border-box;min-width:0}
+body,.city,.sec{transition:background-color 1.5s}@media(prefers-reduced-motion:reduce){body,.city,.sec{transition:none}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,"Segoe UI",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+h1{font-size:clamp(25px,3.2vw,36px);line-height:1.08;margin:0;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:20px;margin:0;line-height:1.3}
+p{margin:0;max-width:70ch}.mute{color:var(--mute);font-size:15px}
+header .in{padding-block:clamp(22px,3vw,38px) 22px;display:grid;gap:18px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+button,input{font:inherit;color:inherit;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button{cursor:pointer;font-weight:500}button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--spb);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.sky{position:relative}.sky svg{display:block;width:100%;height:clamp(150px,21vw,230px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;margin-bottom:10px}
+.top h3::before,.key i{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px;margin:0}
+dt{color:var(--mute);font-size:15px}dd{margin:0}
+.nums dd{font-size:clamp(25px,3.6vw,42px);font-weight:700;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.more{display:flex;flex-wrap:wrap;gap:6px 28px;margin:14px 0 0;font-size:15px}.more div{display:flex;flex-wrap:wrap;gap:0 7px}.more dd{font-weight:500}
+@media(max-width:640px){.nums{grid-template-columns:1fr 1fr}}
+main>section{border-top:1px solid var(--line)}
+section>.in{padding-block:clamp(30px,4.5vw,60px)}section>.city{padding-block:16px 28px}
+.mg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,60px);align-items:center}
+#big canvas{display:block;width:100%;max-width:460px;margin:auto;border-radius:50%;box-shadow:0 0 70px #dfe6ff26}
+.mf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px;margin:18px 0 24px}.mf dd{font-size:clamp(20px,2.6vw,28px);font-weight:700;line-height:1.25}
+table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;color:var(--mute);text-align:left}td,th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+.cal{margin-top:36px}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.grid span{text-align:center;color:var(--mute);font-size:14px}
+.grid button{height:auto;min-height:44px;padding:8px 2px;border-color:transparent;background:none;display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.2;align-content:start}
+.grid button:hover{background:var(--soft)}.grid button[aria-pressed=true]{border-color:#fff;background:var(--soft)}
+.grid canvas{width:clamp(26px,4.4vw,46px)}.grid small{font-size:13px;color:#ffd9a0}
+@media(max-width:760px){.mg{grid-template-columns:1fr}#big canvas{max-width:320px}}
+@media(max-width:560px){.grid small{display:none}}
+.yr{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}@media(max-width:820px){.yr{grid-template-columns:1fr}}
+.plot{position:relative;margin-top:8px;cursor:pointer;touch-action:pan-y}.plot canvas,.plot svg{display:block;width:100%;height:290px}.plot svg{position:absolute;inset:0}.plot.ln svg{position:static;height:300px}
+svg text{font:13px Onest,"Segoe UI",sans-serif;fill:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-top:14px}.key i{border-radius:3px;vertical-align:-1px;box-shadow:0 0 0 1px var(--line)}
+.tip{position:absolute;pointer-events:none;z-index:3;background:#171b3a;color:#fff;border:1px solid #4a5088;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.4;white-space:nowrap;top:6px}.tip[hidden]{display:none}
+.ln{margin-top:16px}
+#tm{display:flex;flex-wrap:wrap;gap:14px clamp(28px,6vw,90px)}#tm b{display:block;font-size:clamp(54px,10.5vw,116px);line-height:1;letter-spacing:-.04em;margin-left:-.04em}#tm.two b{font-size:clamp(50px,7.6vw,92px)}#tm b{white-space:nowrap}#tm i{font-style:normal;font-size:.42em;letter-spacing:0;font-weight:500;margin-left:.18em;margin-right:.1em}#tm span{font-size:17px}
+.arc{position:relative;margin-top:10px}.arc svg{display:block;width:100%}.arc text,.halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.near{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px 28px;margin:20px 0 14px}.near dd{font-size:clamp(20px,2.6vw,28px);font-weight:700;line-height:1.25}.near small{display:block;font-size:15px;font-weight:400;color:var(--mute);line-height:1.45;margin-top:3px}
+#ev td{vertical-align:top;padding-right:18px}#ev td+td{padding-top:18px}#ev button{display:block;height:auto;min-height:44px;padding:4px 0;border:0;background:none;text-align:left;font-weight:500}#ev button:hover{text-decoration:underline}#ev .v{color:#ffd9a0;font-weight:500;display:block}#ev .no{color:var(--mute)}
+.scroll{overflow-x:auto;margin-top:14px}#tb table{white-space:nowrap}#tb td,#tb th{padding:7px 14px 7px 0}#tb .name{position:sticky;left:0;background:var(--bg);font-weight:500}#tb tr.on td{background:var(--soft)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{display:flex;align-items:center;gap:8px}.pick i{width:12px;height:12px;border-radius:50%;background:var(--c)}.pick button[aria-pressed=true]{background:#eef0fb;color:#12152b;border-color:#eef0fb}
+[hidden]{display:none!important}.yr.one{grid-template-columns:1fr}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;list-style:none;font-weight:700;font-size:20px;line-height:1.3;border-radius:10px}summary::-webkit-details-marker{display:none}
+summary::after{content:"Развернуть";font-size:15px;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin-left:auto}details[open]>summary::after{content:"Свернуть"}summary:hover::after{background:var(--soft)}
+#d-tb summary{font-size:clamp(24px,3vw,32px)}#copy{margin-top:12px}
+/* Объёмные кнопки */
+button,input,summary::after{--f:color-mix(in srgb,var(--bg) 76%,#b9c4ff);background:linear-gradient(color-mix(in srgb,var(--f) 86%,#fff),var(--f));border:1px solid color-mix(in srgb,var(--f) 70%,#fff);color:#fff;font-weight:500;box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 color-mix(in srgb,var(--bg) 45%,#000),0 5px 10px #0006}
+#ev button{display:inline-block;min-height:44px;padding:6px 14px;margin-bottom:9px;border:1px solid color-mix(in srgb,var(--f) 70%,#fff);background:linear-gradient(color-mix(in srgb,var(--f) 86%,#fff),var(--f))}
+#ev button:hover{text-decoration:none}
+.grid{gap:10px 6px}.grid button{border-color:color-mix(in srgb,var(--bg) 78%,#fff);background:linear-gradient(color-mix(in srgb,var(--bg) 84%,#fff),color-mix(in srgb,var(--bg) 93%,#fff));box-shadow:inset 0 1px 0 #ffffff26,0 2px 0 color-mix(in srgb,var(--bg) 45%,#000),0 3px 7px #0005}
+button:not(:disabled):hover,#ev button:hover,summary:hover::after,.grid button:hover{filter:brightness(1.14)}
+button:not(:disabled):active,summary:active::after{transform:translateY(2px);box-shadow:inset 0 2px 4px #0006,0 1px 0 color-mix(in srgb,var(--bg) 45%,#000)}
+.pick button[aria-pressed=true]{background:linear-gradient(#fff,#d9def5);border-color:#fff;color:#12152b}
+.grid button[aria-pressed=true]{border:2px solid #fff;background:color-mix(in srgb,var(--bg) 70%,#b9c4ff)}
+button:disabled{opacity:.5;box-shadow:none}
+.ctl,.pick{gap:10px;padding-bottom:3px}
+p a{color:#a9c4ff}
+</style></head><body>
+<header><div class="in"><div id="tm"></div><div><p class="mute" id="dt">Ташкент и Санкт-Петербург</p><h1 id="ttl">Солнце и Луна</h1></div>
+<div class="pick" id="pick" role="group" aria-label="Город"><button data-c="tas" style="--c:var(--tas)"><i></i>Ташкент</button><button data-c="spb" style="--c:var(--spb)"><i></i>Санкт-Петербург</button><button data-c="all">Оба города</button></div>
+<div class="ctl"><button id="prev" aria-label="Предыдущий день">←</button><input type="date" id="date" min="2015-01-01" max="2050-12-31" aria-label="Дата"><button id="next" aria-label="Следующий день">→</button><button id="today">Сегодня</button></div></div></header>
+<main><div id="cities"></div>
+<section><div class="in"><h2>Путь Солнца над горизонтом</h2><p class="mute">Вид с севера на юг: восток слева, запад справа. Тонкие линии показывают путь в дни солнцестояний.</p><div class="yr" id="arcs"></div></div></section>
+<section class="moon"><div class="in"><div class="mg"><div id="big"></div><div><h2 id="mn"></h2><p class="mute" id="mt"></p><dl class="mf" id="mf"></dl>
+<details id="d-mr" open><summary>Восход, заход и ближайшие фазы</summary><div class="scroll"><table id="mr"></table></div></details></div></div>
+<div class="cal"><h3 id="ct"></h3><div class="grid" id="cal"></div></div></div></section>
+<section><div class="in"><h2>Календарь событий</h2><dl class="near" id="near"></dl><details id="d-ev" open><summary>События на 12 месяцев вперёд</summary><div class="scroll"><table id="ev"></table></div></details></div></section>
+<section><div class="in"><h2>Год света и темноты</h2><p class="mute">По горизонтали дни года, по вертикали местное время. Нажмите на день, чтобы открыть его.</p>
+<div class="yr" id="yr"></div><div class="key" id="key"></div></div></section>
+<section><div class="in"><h2 id="lt">Продолжительность дня за год</h2><p class="mute" id="ls"></p><div class="plot ln" id="ln"><svg role="img" aria-label="Продолжительность дня в двух городах по дням года"></svg><div class="tip" hidden></div></div></div></section>
+<section><div class="in"><details id="d-tb"><summary id="tt"></summary><button id="copy">Скопировать таблицу</button><div class="scroll" id="tb"></div></details>
+<p class="mute" style="margin-top:24px">Время местное: Ташкент UTC+5, Санкт-Петербург UTC+3. Восход и заход считаются по верхнему краю Солнца на ровном горизонте с обычной рефракцией (центр на 0,83° ниже горизонта). Горы, здания и погода сдвигают видимый момент. Ночь длится от захода до восхода следующего дня, сумерки входят в неё. Фон страницы зависит от высоты Солнца в выбранном городе прямо сейчас. В календаре только затмения, видимые в выбранном городе. Полутеневые лунные затмения не показаны: глазом они почти незаметны. Луна и затмения рассчитаны библиотекой Astronomy Engine. Луна показана севером вверх, без наклона и покачивания. Её изображение построено по <a href="https://github.com/Stellarium/stellarium/blob/master/CREDITS.md">картам Stellarium</a> на основе снимков зонда NASA LRO: карта поверхности Руслана Кабацаева, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ru">CC BY-SA 4.0</a>, с изменением проекции и тона; карта рельефа команды Stellarium, GNU GPL v2+.</p></div></section></main>
+<script src="astronomy.browser.min.js"></script>
+<script src="moon-texture.js"></script>
+<script>
+{
+const A=window.Astronomy,$=i=>document.getElementById(i),H=36e5,D=864e5,R=Math.PI/180;
+const C=[{k:'tas',n:'Ташкент',in:'В Ташкенте',lat:41.2995,lon:69.2401,tz:5},{k:'spb',n:'Санкт-Петербург',in:'В Санкт-Петербурге',lat:59.9386,lon:30.3141,tz:3}];
+const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],MS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'],WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+// Даты хранятся как полночь UTC календарного дня
+const p2=n=>String(n).padStart(2,'0'),iso=d=>new Date(d).toISOString().slice(0,10),dm=d=>{d=new Date(d);return d.getUTCDate()+' '+MG[d.getUTCMonth()]},yOf=d=>new Date(d).getUTCFullYear();
+const MIN=Date.UTC(2015,0,1),MAX=Date.UTC(2050,11,31);
+const rm=t=>Math.round(t/6e4),hm=(t,tz)=>{const m=((rm(t)+tz*60)%1440+1440)%1440;return p2(m/60|0)+':'+p2(m%60)};
+const dur=m=>(m/60|0)+' ч '+p2(m%60)+' мин',num=(x,d=1)=>x.toFixed(d).replace('.',',').replace('-','−');
+const todayD=()=>{const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())};
+// Положение Солнца (Меёс, гл. 25), точность около 0,01°
+function sun(t){const jd=t/D+2440587.5,T=(jd+69/86400-2451545)/36525,L=280.46646+36000.76983*T,M=(357.52911+35999.05029*T)*R,
+ c=(1.914602-.004817*T)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M),o=(125.04-1934.136*T)*R,
+ l=(L+c-.00569-.00478*Math.sin(o))*R,e=(23.439291-.0130042*T+.00256*Math.cos(o))*R,
+ th=280.46061837+360.98564736629*(jd-2451545)-.00478*Math.sin(o)*Math.cos(e);
+ return{ra:Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l))/R,dec:Math.asin(Math.sin(e)*Math.sin(l)),th}}
+const wrap=x=>((x+180)%360+360)%360-180;
+const alt=(c,t)=>{const s=sun(t),h=(s.th+c.lon-s.ra)*R,f=c.lat*R;return Math.asin(Math.sin(f)*Math.sin(s.dec)+Math.cos(f)*Math.cos(s.dec)*Math.cos(h))/R};
+function noon(c,d){let t=d+12*H-c.lon/15*H;for(let i=0;i<3;i++){const s=sun(t);t-=wrap(s.th+c.lon-s.ra)/360.9856*D}return t}
+function cross(c,n,a,sg){let t=n+sg*D/4;for(let i=0;i<7;i++){const s=sun(t),f=c.lat*R,x=(Math.sin(a*R)-Math.sin(f)*Math.sin(s.dec))/(Math.cos(f)*Math.cos(s.dec));if(Math.abs(x)>1)return null;t+=wrap(sg*Math.acos(x)/R-wrap(s.th+c.lon-s.ra))/360.9856*D}return t}
+const memo={},pl=n=>n%10===1&&n%100!==11?'день':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дня':'дней';
+function day(c,d){return memo[c.k+d]??=(()=>{const n=noon(c,d),r=cross(c,n,-.8333,-1),s=cross(c,n,-.8333,1),r2=cross(c,noon(c,d+D),-.8333,-1);return{n,r,s,len:rm(s)-rm(r),night:rm(r2)-rm(s),raw:s-r}})()}
+// Луна
+const lonAt=t=>A.MoonPhase(new Date(t)),illum=t=>A.Illumination(A.Body.Moon,new Date(t)).phase_fraction;
+const QN=['Новолуние','Первая четверть','Полнолуние','Последняя четверть'];
+const quarters=(t,end)=>{const o=[];let q=A.SearchMoonQuarter(new Date(t));while(+q.time.date<end){o.push({q:q.quarter,t:+q.time.date});q=A.NextMoonQuarter(q)}return o};
+const qDay=d=>quarters(d-3*H,d+21*H)[0];
+const name=(a,q)=>q?QN[q.q]:a<90?'Растущий серп':a<180?'Растущая Луна':a<270?'Убывающая Луна':'Убывающий серп';
+const riseSet=(c,d,dir)=>{const r=A.SearchRiseSet(A.Body.Moon,new A.Observer(c.lat,c.lon,0),dir,new Date(d-c.tz*H),1);return r?hm(+r.date,c.tz):'нет'};
+const DIR=['север','северо-восток','восток','юго-восток','юг','юго-запад','запад','северо-запад'];
+const azm=(c,t)=>{const s=sun(t),h=(s.th+c.lon-s.ra)*R,f=c.lat*R;return(Math.atan2(-Math.cos(s.dec)*Math.sin(h),Math.sin(s.dec)*Math.cos(f)-Math.cos(s.dec)*Math.cos(h)*Math.sin(f))/R+360)%360};
+const dirT=z=>`${DIR[Math.round(z/45)%8]}, ${Math.round(z)}°`;
+// Затмения и сезоны: события года y для обоих городов
+const obs=c=>new A.Observer(c.lat,c.lon,0),mAlt=(c,t)=>{const d=new Date(t),e=A.Equator(A.Body.Moon,d,obs(c),true,true);return A.Horizon(d,obs(c),e.ra,e.dec,'normal').altitude};
+const seen=(b,e,up)=>{let f=null,l=null;for(let t=b;t<=e;t+=6e4)if(up(t)){f??=t;l=t}return f===null?null:{f,l,full:f-b<9e4&&e-l<9e4}};
+const EK={partial:'частное',annular:'кольцеобразное',total:'полное',penumbral:'полутеневое'},ey={};
+function solarAt(c,p){const e=A.SearchLocalSolarEclipse(new Date(p-D),obs(c)),k=+e.peak.time.date;if(Math.abs(k-p)>D/2)return null;
+ const v=seen(+e.partial_begin.time.date,+e.partial_end.time.date,t=>alt(c,t)>-.8333);return v&&{...v,pk:k,up:alt(c,k)>-.8333,ob:e.obscuration,kind:e.kind}}
+const evYear=y=>ey[y]??=(()=>{const a=Date.UTC(y,0,1),b=Date.UTC(y+1,0,1),S=A.Seasons(y),o=[['Весеннее равноденствие',S.mar_equinox],['Летнее солнцестояние',S.jun_solstice],['Осеннее равноденствие',S.sep_equinox],['Зимнее солнцестояние',S.dec_solstice]].map(([n,t])=>({n,t:+t.date}));
+ for(let e=A.SearchGlobalSolarEclipse(new Date(a));+e.peak.date<b;e=A.NextGlobalSolarEclipse(e.peak)){const t=+e.peak.date;o.push({n:`Солнечное затмение, ${EK[e.kind]}`,t,k:'s',at:Object.fromEntries(C.map(c=>[c.k,solarAt(c,t)]))})}
+ for(let e=A.SearchLunarEclipse(new Date(a));+e.peak.date<b;e=A.NextLunarEclipse(e.peak)){const t=+e.peak.date,w=(e.kind==='penumbral'?e.sd_penum:e.sd_partial)*6e4;o.push({n:`Лунное затмение, ${EK[e.kind]}`,t,k:'l',pen:e.kind==='penumbral',kind:e.kind,ob:e.obscuration,at:Object.fromEntries(C.map(c=>{const v=seen(t-w,t+w,q=>mAlt(c,q)>0);return[c.k,v&&{...v,pk:t,up:mAlt(c,t)>0}]}))})}
+ return o.sort((p,q)=>p.t-q.t)})();
+const pc=x=>x<.01?'менее 1%':x>.995&&x<1?'более 99%':Math.round(x*100)+'%';
+function how(e,v){if(e.k==='s')return!v.up?'максимум под горизонтом':v.kind==='total'?'полная фаза':v.kind==='annular'?`кольцо, закрыто ${pc(v.ob)}`:`закрыто до ${pc(v.ob)} диска`;
+ return e.pen?'слабая тень, почти незаметно':!v.up?'максимум под горизонтом':e.kind==='total'?'полная фаза':`в тени до ${pc(e.ob)} диска`}
+const lday=(t,c)=>Math.floor((t+c.tz*H)/D)*D;
+const span=(v,c)=>`${hm(v.f,c.tz)}–${hm(v.l,c.tz)}`;
+function events(){const from=sel-3*H,vs=V(),L=[yOf(sel),yOf(sel)+1].flatMap(evYear).filter(e=>e.t>=from&&e.t<from+365*D&&(!e.k||!e.pen&&vs.some(c=>e.at[c.k])));
+ $('ev').innerHTML=`<thead><tr><th>Событие</th>${vs.map(c=>`<th>${c.n}</th>`).join('')}</tr></thead><tbody>${L.map(e=>{const d0=lday(e.t,vs[0]);return`<tr><td><button data-d="${d0}">${dm(d0)} ${yOf(d0)}</button>${e.n}</td>${vs.map(c=>{const d=lday(e.t,c),x=d===d0?'':dm(d)+', ';if(!e.k)return`<td>${x}${hm(e.t,c.tz)}</td>`;const v=e.at[c.k];return v?`<td><span class="v">Видно${v.full?'':' частично'}</span>${x}${span(v,c)}<br>${how(e,v)}</td>`:'<td class="no">Не видно</td>'}).join('')}</tr>`}).join('')}</tbody>`;
+ const find=(c,ok)=>{for(let y=yOf(sel);y<yOf(sel)+15;y++){const e=evYear(y).find(e=>e.t>=from&&ok(e)&&e.at[c.k]);if(e)return e}};
+ $('near').innerHTML=vs.flatMap(c=>[['солнечное',e=>e.k==='s'],['лунное',e=>e.k==='l'&&!e.pen]].map(([n,ok])=>{const e=find(c,ok),v=e?.at[c.k],d=e&&lday(e.t,c);return`<div><dt>Ближайшее ${n} затмение ${c.in[0].toLowerCase()+c.in.slice(1)}</dt><dd>${e?`${dm(d)} ${yOf(d)}<small>${EK[e.kind??v.kind]}, ${span(v,c)}, ${how(e,v)}</small>`:'не раньше чем через 15 лет'}</dd></div>`})).join('')}
+// Дуга Солнца: ортографический вид с севера, наклон 24°
+function drawArc(c){const box=$('a-'+c.k),sv=box.querySelector('svg'),W=box.clientWidth,q=Math.min((W-104)/2,250),cx=W/2,Ht=q*1.42+44,cy=q+20,sn=Math.sin(24*R),cs=Math.cos(24*R);sv.setAttribute('height',Ht);
+ const pr=(a,z,k=1)=>[cx-Math.cos(a*R)*Math.sin(z*R)*q*k,cy-(Math.sin(a*R)*cs-Math.cos(a*R)*Math.cos(z*R)*sn)*q*k],f=p=>p.map(x=>x.toFixed(1)).join(' ');
+ const path=d=>{const v=day(c,d),o=[];for(let i=0;i<=96;i++){const t=v.r+v.raw*i/96;o.push(f(pr(Math.max(0,alt(c,t)),azm(c,t))))}return'M'+o.join('L')};
+ const v=day(c,sel),live=isNow(c,sel),t=live?now():v.n,a=alt(c,t),z=azm(c,t),up=a>-.8333,y=yOf(sel),na=alt(c,v.n);
+ const P0=pr(0,azm(c,v.r)),P1=pr(0,azm(c,v.s)),S=pr(Math.max(0,a),z),G=pr(0,z,Math.cos(a*R)),lab=(p,s)=>`<text x="${p[0]+(p[0]<cx?-10:10)}" y="${p[1]+4}" text-anchor="${p[0]<cx?'end':'start'}" style="fill:var(--ink);font-weight:500">${s}</text>`;
+ let g='';for(let k=0;k<360;k+=15){const L=k%45?.97:.94;g+=`<path d="M${f(pr(0,k))}L${f(pr(0,k,L))}" stroke="var(--mute)"/>`}
+ ['Север','Восток','Юг','Запад'].forEach((n,i)=>{const p=pr(0,i*90,.9);g+=`<text x="${p[0]}" y="${p[1]+(i===2?16:i===0?-6:4)}" text-anchor="${['middle','start','middle','end'][i]}" style="fill:var(--ink)">${n}</text>`});
+ let h='';for(let m=0;m<24;m++){const w=sel-c.tz*H+m*H,b=alt(c,w);if(b>0){const p=pr(b,azm(c,w));h+=`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#ffd27a"/>`}}
+ const sol=[[Date.UTC(y,5,21),'21 июня'],[Date.UTC(y,11,21),'21 декабря']].map(([d,n])=>{const b=alt(c,day(c,d).n),p=pr(b,180);return`<path d="${path(d)}" fill="none" stroke="var(--mute)" opacity=".55"/>`+(Math.abs(b-na)<9?'':`<text x="${cx}" y="${p[1]-7}" text-anchor="middle">${n}</text>`)}).join('');
+ sv.innerHTML=`<path d="M${cx-q} ${cy}A${q} ${q} 0 0 1 ${cx+q} ${cy}" fill="var(--soft)" opacity=".45"/><path d="M${cx-q} ${cy}A${q} ${q} 0 0 1 ${cx+q} ${cy}" fill="none" stroke="var(--line)"/><ellipse cx="${cx}" cy="${cy}" rx="${q}" ry="${q*sn}" fill="var(--soft)" stroke="var(--mute)"/>${g}<path d="M${f(P0)}L${cx} ${cy}L${f(P1)}" fill="none" stroke="#ffb35c" opacity=".6"/>${sol}<path d="${path(sel)}Z" fill="#ffb35c" opacity=".1"/><path d="${path(sel)}" fill="none" stroke="#ffb35c" stroke-width="3"/>${h}<circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>`+[P0,P1].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ff8f5a" stroke="var(--bg)" stroke-width="2"/>`).join('')+lab(P0,hm(v.r,c.tz))+lab(P1,hm(v.s,c.tz))+(up?`<path d="M${f(S)}L${f(G)}L${cx} ${cy}" fill="none" stroke="#fff" opacity=".5"/><circle cx="${S[0]}" cy="${S[1]}" r="20" fill="#ffe9ad" opacity=".25"/><circle cx="${S[0]}" cy="${S[1]}" r="11" fill="#fff3c4"/>`:'');
+ list($('al-'+c.k),[['Восход',dirT(azm(c,v.r))],['Заход',dirT(azm(c,v.s))],[live?'Сейчас':'В полдень',up?`${dirT(z)}, высота ${num(a,0)}°`:`под горизонтом, ${num(a,0)}°`]]);
+ const tip=box.querySelector('.tip');box.onpointermove=e=>{const b=box.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let be=1e9,bt=0;for(let i=0;i<=144;i++){const w=v.r+v.raw*i/144,p=pr(Math.max(0,alt(c,w)),azm(c,w)),k=(p[0]-mx)**2+(p[1]-my)**2;if(k<be){be=k;bt=w}}if(be>4900){tip.hidden=true;return}tipAt(tip,mx,W,`${hm(bt,c.tz)}<br>${dirT(azm(c,bt))}<br>высота ${num(alt(c,bt))}°`)};box.onpointerleave=()=>tip.hidden=true}
+// Тёмный оттенок фона по высоте Солнца сейчас
+const BG=[[-90,'0b0d20'],[-18,'0d1028'],[-12,'141638'],[-6,'22193f'],[-1,'351d38'],[4,'33233a'],[12,'17294a'],[90,'10304f']].map(([a,h])=>[a,[0,2,4].map(i=>parseInt(h.substr(i,2),16))]);
+const tone=a=>{let i=1;while(BG[i][0]<a)i++;const[p,u]=BG[i-1],[q,v]=BG[i];return u.map((x,j)=>x+(v[j]-x)*(a-p)/(q-p))},css=u=>`rgb(${u.map(Math.round)})`;
+function tint(){const T=V().map(c=>tone(alt(c,now())));document.documentElement.style.setProperty('--bg',css(T[0].map((x,i)=>T.reduce((s,u)=>s+u[i],0)/T.length)));
+ V().forEach((c,i)=>{const e=$('s-'+c.k);e.style.setProperty('--bg',css(T[i]));e.style.background='var(--bg)'})}
+let tmH='';
+function timer(){const n=now();$('tm').classList.toggle('two',pick==='all');const html=V().map(c=>{const d=lday(n,c),q=day(c,d),[t,w]=n<q.r?[q.r,'восхода']:n<q.s?[q.s,'захода']:[day(c,d+D).r,'восхода'],s=Math.max(1,Math.ceil((t-n)/6e4));return`<div role="timer"><span>До ${w} Солнца ${c.in[0].toLowerCase()+c.in.slice(1)}</span><b>${s>59?`${s/60|0}<i>ч</i> `:''}${s%60}<i>мин</i></b><span class="mute">${w==='захода'?'Заход':'Восход'} ${lday(t,c)===d?'сегодня':'завтра'} в ${hm(t,c.tz)}</span></div>`}).join('');if(html!==tmH)$('tm').innerHTML=tmH=html}
+const tick=()=>{tint();V().forEach(c=>{drawSky(c);drawArc(c)})};
+// Снимок видимой стороны и карта рельефа, освещение считается по фазе
+let tex=null;const px=(im,n)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(im,0,0,n,n);return g.getImageData(0,0,n,n).data};
+const tx=n=>tex.by[n]??={a:px(tex.a,n),n:px(tex.n,n)};
+function paint(cv){const n=cv.width,a=cv.dataset.a*R,g=cv.getContext('2d'),im=g.createImageData(n,n),o=im.data,T=tx(n),lx=Math.sin(a),lz=-Math.cos(a),k=tex.k/127;
+ for(let y=0,p=0;y<n;y++)for(let x=0;x<n;x++,p+=4){const X=(x+.5)/n*2-1,Y=1-(y+.5)/n*2,q=X*X+Y*Y,al=Math.min(1,Math.max(0,(1-Math.sqrt(q))*n/2+.5));if(!al)continue;
+  const Z=Math.sqrt(Math.max(1e-3,1-q)),dx=(T.n[p]-128)*k,dy=(T.n[p+1]-128)*k,dz=(T.n[p+2]-128)*k,L=Math.hypot(X+dx,Y+dy,Z+dz),m=((X+dx)*lx+(Z+dz)*lz)/L,m0=X*lx+Z*lz;
+  // Закон Ломмеля-Зеелигера: полная Луна яркая до самого края
+  let i=m>0?1.9*m/(m+Math.max(.12,Z)):0;i*=Math.min(1,Math.max(0,(m0+.045)/.09));i=Math.min(1.12,Math.pow(i,.8));
+  const e=.055*(1+lz*-.6);o[p]=T.a[p]*(i+e*.8);o[p+1]=T.a[p+1]*(i+e);o[p+2]=T.a[p+2]*(i+e*1.6);o[p+3]=al*255}
+ g.putImageData(im,0,0)}
+const moonCv=(a,n)=>`<canvas width="${n}" height="${n}" data-a="${a}" aria-hidden="true"></canvas>`,paintAll=()=>{if(tex)document.querySelectorAll('#big canvas,#cal canvas').forEach(paint)};
+if(window.MOON){const a=new Image,n=new Image;a.src=MOON.a;n.src=MOON.n;Promise.all([a.decode(),n.decode()]).then(()=>{tex={a,n,k:1/MOON.g,by:{}};paintAll()})}
+// Цвет неба по высоте Солнца
+const SK=[[-90,'0b0e2c'],[-18,'0f1338'],[-12,'1f2a62'],[-6,'4d5597'],[-2.5,'c9798a'],[0,'f8ad7c'],[4,'f6d6a8'],[10,'a5d5f0'],[35,'5db2e8'],[90,'46a3e2']].map(([a,h])=>[a,[0,2,4].map(i=>parseInt(h.substr(i,2),16))]);
+const sky=a=>{let i=1;while(SK[i][0]<a)i++;const[p,u]=SK[i-1],[q,v]=SK[i],f=(a-p)/(q-p);return`rgb(${u.map((x,j)=>Math.round(x+(v[j]-x)*f))})`};
+let sel=todayD(),pick='tas';
+const mem={get:k=>{try{return localStorage.getItem(k)}catch{}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+if(['tas','spb','all'].includes(mem.get('city')))pick=mem.get('city');
+const V=()=>C.filter(c=>pick==='all'||c.k===pick);
+const now=()=>Date.now(),isNow=(c,d)=>Math.floor((now()+c.tz*H)/D)*D===d;
+$('cities').innerHTML=C.map(c=>`<section id="s-${c.k}" style="--c:var(--${c.k})"><div class="sky"><svg role="img" aria-label="Высота Солнца над горизонтом за сутки, ${c.n}"></svg><div class="tip" hidden></div></div><div class="in city"><div class="top"><h3>${c.n}</h3><span class="mute" data-s></span></div><dl class="nums"></dl><dl class="more"></dl></div></section>`).join('');
+$('yr').innerHTML=C.map(c=>`<div id="b-${c.k}" style="--c:var(--${c.k})"><div class="top" style="margin:0"><h3>${c.n}</h3></div><p class="mute" id="x-${c.k}"></p><div class="plot" id="y-${c.k}"><canvas></canvas><svg role="img" aria-label="День, сумерки и ночь по дням года, ${c.n}"></svg><div class="tip" hidden></div></div></div>`).join('');
+$('arcs').innerHTML=C.map(c=>`<div id="c-${c.k}" style="--c:var(--${c.k})"><div class="top" style="margin:0"><h3>${c.n}</h3></div><div class="arc" id="a-${c.k}"><svg role="img" aria-label="Дуга пути Солнца над горизонтом со сторонами света, ${c.n}"></svg><div class="tip" hidden></div></div><dl class="more" id="al-${c.k}"></dl></div>`).join('');
+const BC=['#8ccbf0','#f3a27c','#7d74b0','#363f80','#0f1338'],BN=['день','гражданские сумерки','навигационные сумерки','астрономические сумерки','полная темнота'];
+const band=a=>a>-.8333?0:a>-6?1:a>-12?2:a>-18?3:4;
+$('key').innerHTML=BN.map((n,i)=>`<span style="--c:${BC[i]}"><i></i>${n}</span>`).join('');
+const list=(e,o)=>e.innerHTML=o.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+function tipAt(tip,x,w,html){tip.innerHTML=html;tip.hidden=false;tip.style.left=Math.max(4,Math.min(w-tip.offsetWidth-4,x+14+tip.offsetWidth>w?x-14-tip.offsetWidth:x+14))+'px'}
+function drawSky(c){const box=$('s-'+c.k).querySelector('.sky'),sv=box.querySelector('svg'),W=sv.clientWidth,Ht=sv.clientHeight,Y=a=>Ht*.56-a/76*Ht*.5,X=m=>m/1440*W,t0=sel-c.tz*H,st=[],pt=[];
+ for(let m=0;m<=1440;m+=10){const a=alt(c,t0+m*6e4);st.push(`<stop offset="${m/1440}" stop-color="${sky(a)}"/>`);pt.push(X(m).toFixed(1)+' '+Y(a).toFixed(1))}
+ const live=isNow(c,sel),t=live?now():day(c,sel).n,a=alt(c,t),x=X((t-t0)/6e4),y=Y(a),h0=Y(-.83),step=W<560?6:3;
+ let g='';for(let h=step;h<24;h+=step)g+=`<text x="${X(h*60)}" y="${Ht-9}" text-anchor="middle" style="fill:#fff">${p2(h)}:00</text>`;
+ const lb=live?'сейчас '+hm(t,c.tz):'полдень '+hm(t,c.tz);
+ sv.innerHTML=`<defs><linearGradient id="g${c.k}">${st.join('')}</linearGradient></defs><rect width="${W}" height="${Ht}" fill="url(#g${c.k})"/><rect y="${h0}" width="${W}" height="${Ht-h0}" fill="#0b0e2c" opacity=".62"/><path d="M${pt.join('L')}" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/><path d="M0 ${h0}H${W}" stroke="#fff" opacity=".6"/>${g}<circle cx="${x}" cy="${y}" r="22" fill="#fff" opacity=".25"/><circle cx="${x}" cy="${y}" r="12" fill="${a>-.83?'#fff3c4':'#ff9d6b'}" stroke="#fff" stroke-width="2"/><text x="${Math.max(50,Math.min(W-50,x))}" y="${y-28}" text-anchor="middle" style="fill:#fff;font-weight:500;stroke:#10153a;stroke-width:4px;stroke-linejoin:round;paint-order:stroke">${lb}</text>`;
+ box.onpointermove=e=>{const b=box.getBoundingClientRect(),m=Math.max(0,Math.min(1439,(e.clientX-b.left)/W*1440)),q=t0+m*6e4;tipAt(box.querySelector('.tip'),X(m),W,`${hm(q,c.tz)}<br>Солнце ${num(alt(c,q))}°`)};box.onpointerleave=()=>box.querySelector('.tip').hidden=true}
+function city(c){const s=$('s-'+c.k),d=day(c,sel),y=day(c,sel-D),ds=Math.round((d.raw-y.raw)/1e3),ab=Math.abs(ds),low=alt(c,(d.n+noon(c,sel+D))/2),tw=cross(c,d.n,-6,1);
+ list(s.querySelector('.nums'),[['Восход',hm(d.r,c.tz)],['Заход',hm(d.s,c.tz)],['День',dur(d.len)],['Ночь',dur(d.night)]]);
+ s.querySelector('[data-s]').textContent=`День ${ds<0?'короче':'длиннее'} вчерашнего на ${ab>59?(ab/60|0)+' мин ':''}${ab%60} с`;
+ list(s.querySelector('.more'),[['Солнце выше всего в',`${hm(d.n,c.tz)}, ${num(alt(c,d.n))}°`],['Вечерние гражданские сумерки',tw?rm(tw)-rm(d.s)+' мин':'до утра'],['Самая тёмная часть ночи',BN[band(low)]]]);drawSky(c)}
+function moon(){const live=sel===todayD(),t=live?now():sel+12*H,a=lonAt(t),f=illum(t),q=qDay(sel),nx=quarters(sel-3*H,sel+40*D).slice(0,4);
+ $('big').innerHTML=moonCv(a,800);if(tex)paint($('big').firstChild);$('mn').textContent=name(a,q);
+ $('mt').textContent=`${dm(sel)}, ${live?'сейчас':V().map(c=>`${12+c.tz}:00 ${c.in[0].toLowerCase()+c.in.slice(1)}`).join(', ')}.${pick==='all'?' Фаза одна для обоих городов, время восхода разное.':''}`;
+ const prev=+A.SearchMoonPhase(0,new Date(t),-30).date;
+ list($('mf'),[['Освещено',Math.round(f*100)+'%'],['Возраст',num((t-prev)/D)+' сут'],['Расстояние',Math.round(A.Illumination(A.Body.Moon,new Date(t)).geo_dist*149597870.7/1e3)+' тыс. км']]);
+ $('mr').innerHTML=`<thead><tr><th></th>${V().map(c=>`<th>${c.n}</th>`).join('')}</tr></thead><tbody>`+[['Восход Луны',1],['Заход Луны',-1]].map(([n,k])=>`<tr><td>${n}</td>${V().map(c=>`<td>${riseSet(c,sel,k)}</td>`).join('')}</tr>`).join('')+nx.map(e=>`<tr><td>${QN[e.q]}</td>${V().map(c=>`<td>${dm(rm(e.t)*6e4+c.tz*H)}, ${hm(e.t,c.tz)}</td>`).join('')}</tr>`).join('')+'</tbody>'}
+const month=()=>{const s=new Date(sel),a=Date.UTC(s.getUTCFullYear(),s.getUTCMonth(),1),b=Date.UTC(s.getUTCFullYear(),s.getUTCMonth()+1,1),o=[];for(let d=a;d<b;d+=D)o.push(d);return o};
+const mName=()=>MN[new Date(sel).getUTCMonth()]+' '+yOf(sel);
+function cal(){const M=month(),qs={};quarters(M[0]-3*H,M.at(-1)+21*H).forEach(e=>qs[Math.floor((e.t+3*H)/D)*D]=e);
+ $('ct').textContent=`Фазы Луны, ${mName().toLowerCase()}`;
+ $('cal').innerHTML=['пн','вт','ср','чт','пт','сб','вс'].map(x=>`<span>${x}</span>`).join('')+'<b></b>'.repeat((new Date(M[0]).getUTCDay()+6)%7)+M.map(d=>{const a=lonAt(d+12*H);return`<button data-d="${d}" aria-pressed="${d===sel}" aria-label="${dm(d)}, ${name(a,qs[d])}">${moonCv(a,96)}${new Date(d).getUTCDate()}${qs[d]?`<small>${QN[qs[d].q]}</small>`:''}</button>`}).join('');if(tex)$('cal').querySelectorAll('canvas').forEach(paint)}
+const P={l:44,r:8,t:8,b:26};let yc={};
+const yd=y=>{const o=[];for(let d=Date.UTC(y,0,1);d<Date.UTC(y+1,0,1);d+=D)o.push(d);return o};
+function xAxis(Y,W,Ht,l,r){const n=Y.length,w=W-l-r;return MS.map((m,i)=>{const k=(Date.UTC(yOf(Y[0]),i,15)-Y[0])/D;return W<520&&i%2?'':`<text x="${l+k/n*w}" y="${Ht-7}" text-anchor="middle">${m}</text>`}).join('')}
+function hover(box,Y,l,r,html){const i=e=>{const b=box.getBoundingClientRect();return Math.max(0,Math.min(Y.length-1,Math.floor((e.clientX-b.left-l)/(b.width-l-r)*Y.length)))},tip=box.querySelector('.tip');
+ box.onpointermove=e=>{const k=i(e),W=box.clientWidth,x=l+(k+.5)/Y.length*(W-l-r),h=box.querySelector('.hv');h.setAttribute('d',`M${x} ${P.t}V${box.clientHeight-P.b}`);tipAt(tip,x,W,html(Y[k]))};
+ box.onpointerleave=()=>{tip.hidden=true;box.querySelector('.hv').setAttribute('d','')};box.onclick=e=>go(Y[i(e)])}
+function year(c){const y=yOf(sel),Y=yd(y),box=$('y-'+c.k),cv=box.querySelector('canvas'),sv=box.querySelector('svg'),W=box.clientWidth,Ht=box.clientHeight,N=288,w=W-P.l-P.r,h=Ht-P.t-P.b,dp=Math.min(3,devicePixelRatio||1);
+ if(yc[c.k]?.y!==y){const o=document.createElement('canvas');o.width=Y.length;o.height=N;const g=o.getContext('2d'),im=g.createImageData(Y.length,N),rgb=BC.map(q=>[1,3,5].map(i=>parseInt(q.substr(i,2),16)));
+  Y.forEach((d,i)=>{for(let j=0;j<N;j++){const p=((N-1-j)*Y.length+i)*4,q=rgb[band(alt(c,d-c.tz*H+(j+.5)*3e5))];im.data[p]=q[0];im.data[p+1]=q[1];im.data[p+2]=q[2];im.data[p+3]=255}});g.putImageData(im,0,0);yc[c.k]={y,o}}
+ cv.width=W*dp;cv.height=Ht*dp;const g=cv.getContext('2d');g.scale(dp,dp);g.drawImage(yc[c.k].o,P.l,P.t,w,h);
+ const x=P.l+((sel-Y[0])/D+.5)/Y.length*w;
+ sv.innerHTML=[0,6,12,18,24].map(k=>`<text x="${P.l-7}" y="${P.t+h-k/24*h+4}" text-anchor="end">${p2(k)}:00</text>`).join('')+xAxis(Y,W,Ht,P.l,P.r)+`<path d="M${x} ${P.t}v${h}" stroke="#171b3a" stroke-width="4"/><rect x="${P.l}" y="${P.t}" width="${w}" height="${h}" fill="none" stroke="var(--line)"/><path d="M${x} ${P.t}v${h}" stroke="#fff" stroke-width="2"/><path class="hv" stroke="#fff"/>`;
+ const L=Y.map(d=>[day(c,d).raw,d]).sort((a,b)=>a[0]-b[0]),lo=L[0][1],hi=L.at(-1)[1];
+ $('x-'+c.k).textContent=`Самый длинный день ${dur(day(c,hi).len)}, ${dm(hi)}. Самый короткий ${dur(day(c,lo).len)}, ${dm(lo)}.`;
+ hover(box,Y,P.l,P.r,d=>{const q=day(c,d);return`${dm(d)}<br>Восход ${hm(q.r,c.tz)}, заход ${hm(q.s,c.tz)}<br>День ${dur(q.len)}<br>Ночь ${dur(q.night)}`})}
+function lines(){const Y=yd(yOf(sel)),box=$('ln'),sv=box.querySelector('svg'),W=sv.clientWidth,Ht=sv.clientHeight,r=14,w=W-P.l-r,h=Ht-P.t-P.b,X=i=>P.l+(i+.5)/Y.length*w,yy=m=>P.t+h-(m/60-4)/16*h,k=(sel-Y[0])/D;
+ const long=Y.filter(d=>day(C[1],d).raw>day(C[0],d).raw);
+ if(pick==='all'){$('lt').textContent=`День в Петербурге длиннее ташкентского ${long.length} ${pl(long.length)} в году`;$('ls').textContent=`В ${yOf(sel)} году это время с ${dm(long[0])} по ${dm(long.at(-1))}. В остальные дни длиннее день в Ташкенте.`}else{const c=V()[0],q=Y.map(d=>day(c,d).len);$('lt').textContent=`Продолжительность дня ${c.in[0].toLowerCase()+c.in.slice(1)}`;$('ls').textContent=`За ${yOf(sel)} год она меняется на ${dur(Math.max(...q)-Math.min(...q))}.`}
+ sv.innerHTML=[4,8,12,16,20].map(v=>`<path d="M${P.l} ${yy(v*60)}H${W-r}" stroke="var(--line)"/><text x="${P.l-7}" y="${yy(v*60)+4}" text-anchor="end">${v} ч</text>`).join('')+xAxis(Y,W,Ht,P.l,r)+`<path d="M${X(k)} ${P.t}v${h}" stroke="var(--mute)"/>`+
+ V().map((c)=>`<path d="M${Y.map((d,i)=>X(i).toFixed(1)+' '+yy(day(c,d).raw/6e4).toFixed(1)).join('L')}" fill="none" stroke="var(--${c.k})" stroke-width="2.5"/><circle cx="${X(k)}" cy="${yy(day(c,sel).len)}" r="5.5" fill="var(--${c.k})" stroke="var(--bg)" stroke-width="2"/><text x="${X(172)}" y="${yy(day(c,Y[172]).len)+(pick==='all'&&c.k==='tas'?24:-10)}" text-anchor="middle" style="font-weight:500;fill:var(--ink)">${c.n}</text>`).join('')+'<path class="hv" stroke="var(--ink)"/>';
+ hover(box,Y,P.l,r,d=>dm(d)+V().map(c=>`<br>${c.n} ${dur(day(c,d).len)}`).join(''))}
+const cols=()=>month().map(d=>[d,...V().flatMap(c=>{const q=day(c,d);return[hm(q.r,c.tz),hm(q.s,c.tz),q.len,q.night]}),Math.round(illum(d+12*H)*100)+'%']);
+const sh=m=>(m/60|0)+':'+p2(m%60);
+function table(){$('tt').textContent=mName()+' по дням';const S=['Восход','Заход','День','Ночь'];
+ $('tb').innerHTML=`<table><thead><tr><th class="name"></th>${V().map(c=>`<th colspan="4">${c.n}</th>`).join('')}<th>Луна</th></tr><tr><th class="name">Дата</th>${V().flatMap(()=>S).map(x=>`<th>${x}</th>`).join('')}<th>освещено</th></tr></thead><tbody>${cols().map(r=>`<tr class="${r[0]===sel?'on':''}"><td class="name">${new Date(r[0]).getUTCDate()} ${MS[new Date(sel).getUTCMonth()]}</td>${r.slice(1).map(v=>`<td>${typeof v=='number'?sh(v):v}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function title(){const w=V()[0],[a,b]=C.map(c=>day(c,sel).len),x=Math.abs(a-b);$('dt').textContent=`${dm(sel)} ${yOf(sel)}, ${WD[new Date(sel).getUTCDay()]}`;$('ttl').textContent=pick!=='all'?`День ${w.in[0].toLowerCase()+w.in.slice(1)} ${day(w,sel).raw<day(w,sel-D).raw?'убывает':'прибывает'}`:(x<3?'День в двух городах почти одинаковый':`${C[a>b?0:1].in} день длиннее на ${x>59?(x/60|0)+' ч ':''}${x%60} мин`)}
+function charts(){V().forEach(year);lines()}
+function all(){$('date').value=iso(sel);$('prev').disabled=sel<=MIN;$('next').disabled=sel>=MAX;$('today').disabled=sel===todayD();C.forEach(c=>{const h=!V().includes(c);$('s-'+c.k).hidden=h;$('b-'+c.k).hidden=h;$('c-'+c.k).hidden=h});['yr','arcs'].forEach(i=>$(i).classList.toggle('one',pick!=='all'));tint();timer();
+ document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===pick));title();V().forEach(c=>{city(c);drawArc(c)});events();moon();cal();table();charts()}
+function go(d){if(!Number.isFinite(d))return;sel=Math.max(MIN,Math.min(MAX,d));all()}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.c;mem.set('city',pick);all()}};
+['d-mr','d-ev','d-tb'].forEach(i=>{const v=mem.get(i);if(v)$(i).open=v==='1';$(i).ontoggle=()=>mem.set(i,$(i).open?'1':'0')});
+$('prev').onclick=()=>go(sel-D);$('next').onclick=()=>go(sel+D);$('today').onclick=()=>go(todayD());
+$('date').onchange=e=>{const v=Date.parse(e.target.value);if(v>=MIN&&v<=MAX)go(v)};
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b){const d=+b.dataset.d;go(d);$('cal').querySelector(`[data-d="${d}"]`).focus({preventScroll:true})}};
+$('ev').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.d);scrollTo({top:$('cities').offsetTop-10})}};
+$('copy').onclick=async()=>{const S=['восход','заход','день','ночь'],tx=[['Дата',...V().flatMap(c=>S.map(s=>c.n+' '+s)),'Луна освещена'],...cols().map(r=>[iso(r[0]),...r.slice(1).map(v=>typeof v=='number'?sh(v):v)])].map(r=>r.join('\t')).join('\n');let ok=1;try{await navigator.clipboard.writeText(tx)}catch{ok=0}$('copy').textContent=ok?'Скопировано':'Не удалось скопировать';setTimeout(()=>$('copy').textContent='Скопировать таблицу',2000)};
+let lw=0;const ro=new ResizeObserver(()=>{if(lw&&lw!==innerWidth){tick();charts()}lw=innerWidth});ro.observe(document.body);
+let was=todayD();setInterval(()=>{const t=todayD();if(sel===was&&t!==was){was=t;go(t)}else{was=t;tick();if(sel===t)moon()}},6e4);setInterval(timer,1e3);
+window.claude?.hot?.snapshot?.(()=>({sel:sel===todayD()?null:sel}));
+const start=s=>{if(s?.sel)sel=s.sel;all()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
