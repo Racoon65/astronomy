@@ -1,6 +1,9 @@
 # Астрономические дашборды
 
+Главная страница: https://racoon65.github.io/astronomy/
+
 - [Солнце и Луна](https://racoon65.github.io/astronomy/sun-moon/)
+- [Видимые планеты](https://racoon65.github.io/astronomy/planets/)
 
 ## Источники
 
