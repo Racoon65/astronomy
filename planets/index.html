@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Видимые планеты</title>
+<meta name="claude:search" content="Астрономический дашборд на русском языке: какие планеты видны сегодня вечером и ночью в Ташкенте и Санкт-Петербурге, когда и в какой стороне их искать. Панорама ночного неба с ползунком времени, ход каждой планеты за ночь, сближения с Луной и календарь видимости на год. Тёмное оформление, выбор города и даты кнопками. Похоже на карту звёздного неба или планетарий.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12152f;--ink:#eef0fb;--mute:#a9afcf;--line:#31355a;--soft:#1c2042;--tas:#e0692a;--spb:#5484e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,"Segoe UI",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+h1{font-size:20px;margin:0;font-weight:700}
+h2{font-size:clamp(26px,4vw,44px);line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2.s{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+h3{font-size:24px;margin:0;line-height:1.2}
+p{margin:0;max-width:70ch}.mute{color:var(--mute);font-size:15px}
+header .in{padding-block:20px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.pick,.ctl{display:flex;flex-wrap:wrap;gap:10px;padding-bottom:3px}
+button,input[type=date],summary::after{--f:#3a4070;font:inherit;font-weight:500;color:#fff;height:44px;border-radius:10px;padding:0 14px;border:1px solid #6a70a4;background:linear-gradient(#4e5488,var(--f));box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 #070918,0 5px 10px #0006;cursor:pointer}
+button:hover,summary:hover::after{filter:brightness(1.14)}
+button:active,summary:active::after{transform:translateY(2px);box-shadow:inset 0 2px 4px #0006,0 1px 0 #070918}
+button:disabled{opacity:.5;box-shadow:none;cursor:default}
+:focus-visible{outline:3px solid #7ea4ff;outline-offset:2px}
+.pick button{display:flex;align-items:center;gap:8px}.pick i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.pick button[aria-pressed=true]{background:linear-gradient(#fff,#d9def5);border-color:#fff;color:#12152b}
+main>section{border-top:1px solid var(--line)}
+.pad{padding-block:clamp(24px,3.4vw,44px)}
+.head{padding-block:22px 18px;display:grid;gap:8px}
+.city::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}
+.pan svg{display:block;width:100%}
+svg text{font:13px Onest,"Segoe UI",sans-serif;fill:var(--mute)}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 22px;align-items:center;padding-block:16px 8px}
+.time output{font-size:clamp(36px,5vw,56px);font-weight:700;line-height:1;letter-spacing:-.03em}
+.time p{grid-column:1/-1;font-size:17px;max-width:none}.time .why{color:#ffd9a0;font-weight:500}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--g);box-shadow:0 0 0 1px #6a70a4}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--g);box-shadow:0 0 0 1px #6a70a4}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:linear-gradient(#fff,#c9cfee);border:0;box-shadow:0 2px 0 #070918,0 4px 8px #0008}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:linear-gradient(#fff,#c9cfee);border:0;box-shadow:0 2px 0 #070918,0 4px 8px #0008}
+.ends{display:flex;justify-content:space-between;gap:12px}
+.pl{display:grid;grid-template-columns:76px minmax(0,5fr) minmax(0,6fr);gap:12px 22px;padding-block:24px;border-top:1px solid var(--line);align-items:center}
+.pl .pic{align-self:start;width:76px}.pl h3+p{margin-top:2px}
+.pl dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin:12px 0 0}
+dt{color:var(--mute);font-size:14px;line-height:1.3}dd{margin:0;line-height:1.35}dd b{display:block;font-size:24px;letter-spacing:-.01em}
+.cv{position:relative}.cv svg{display:block;width:100%;border-radius:8px}.cur{position:absolute;top:0;height:112px;width:2px;background:#fff;opacity:.8;pointer-events:none}
+.group{font-size:20px;font-weight:700;padding-block:22px 12px}
+.none{max-width:none;border-top:1px solid var(--line);padding-block:18px 24px}
+@media(max-width:860px){.pl{grid-template-columns:56px minmax(0,1fr)}.pl .pic{width:56px}.cv{grid-column:1/-1}}
+@media(max-width:560px){.pl dl{gap:10px}dd b{font-size:20px}dd{font-size:14px}dt{font-size:13px}.pl dl{grid-column:1/-1}.time{grid-template-columns:1fr auto}.time input{grid-column:1/-1;grid-row:3}}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;list-style:none;font-weight:700;font-size:20px;line-height:1.3}summary::-webkit-details-marker{display:none}
+summary::after{content:"Развернуть";font-size:15px;line-height:42px;margin-left:auto}details[open]>summary::after{content:"Свернуть"}
+summary.big{font-size:clamp(24px,3vw,32px)}
+.bin{border-top:1px solid var(--line);padding-block:14px}
+.yr{display:grid;gap:44px 32px;margin-top:22px}.yr.two{grid-template-columns:1fr 1fr}@media(max-width:820px){.yr.two{grid-template-columns:1fr}}
+.yp{margin-top:20px}.yp h4{margin:0;font-size:18px}.yp p{font-size:15px}
+.plot{position:relative;margin-top:8px;cursor:pointer;touch-action:pan-y}.plot canvas{display:block;width:100%;height:104px;border-radius:6px}.plot svg{display:block;width:100%;height:22px}
+.plot span{position:absolute;left:6px;font-size:13px;line-height:1;color:#fff;transform:translateY(-50%);text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}
+.tip{position:absolute;pointer-events:none;z-index:3;background:#0c0f26;color:#fff;border:1px solid #6a70a4;border-radius:8px;padding:7px 10px;font-size:14px;line-height:1.4;white-space:nowrap;top:6px}
+[hidden]{display:none!important}
+.ev{display:grid;gap:0 32px}.ev>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 18px;align-items:center;padding-block:14px;border-top:1px solid var(--line)}.ev button{padding:0 10px}
+.ev b{display:block;font-size:18px}.ev.two{grid-template-columns:1fr 1fr}@media(max-width:820px){.ev.two{grid-template-columns:1fr}}@media(max-width:420px){.ev>div{grid-template-columns:128px minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><h1>Видимые планеты</h1>
+<div class="pick" id="pick" role="group" aria-label="Город"><button data-c="tas" style="--c:var(--tas)"><i></i>Ташкент</button><button data-c="spb" style="--c:var(--spb)"><i></i>Санкт-Петербург</button><button data-c="all">Оба города</button></div>
+<div class="ctl"><button id="prev" aria-label="Предыдущий день">←</button><input type="date" id="date" min="2015-01-02" max="2050-12-31" aria-label="Дата вечера"><button id="next" aria-label="Следующий день">→</button><button id="today">Сегодня</button></div></div></header>
+<main><div id="cities"></div>
+<section><div class="in pad"><h2 class="s">Сближения на небе</h2><p class="mute">На полгода вперёд: когда планета видна рядом с Луной или с другой планетой. Кнопка с датой открывает эту ночь.</p><div class="yr" id="ev"></div></div></section>
+<section><div class="in pad"><h2 class="s">Когда видны планеты в ближайший год</h2><p class="mute">По горизонтали дни, по вертикали местное время от вечера к утру. Цветом отмечено, когда планету видно глазом. Нажмите на день, чтобы открыть его.</p><div class="yr" id="yr"></div></div></section>
+<section><div class="in pad"><p class="mute">Время местное: Ташкент UTC+5, Санкт-Петербург UTC+3. Планета считается видимой, если она выше 5° над ровным горизонтом, а небо уже достаточно тёмное для её блеска: Венере хватает ранних сумерек, Сатурну и Марсу нужно темнее. Порог приблизительный. Погода, здания, горы и засветка города не учитываются, силуэты на горизонте условные. Сжатый кулак на вытянутой руке закрывает около 10° неба.</p></div></section></main>
+<script src="astronomy.browser.min.js"></script>
+<script>
+{
+const A=window.Astronomy,$=i=>document.getElementById(i),H=36e5,D=864e5,R=Math.PI/180;
+const C=[{k:'tas',n:'Ташкент',in:'в Ташкенте',lat:41.2995,lon:69.2401,tz:5},{k:'spb',n:'Санкт-Петербург',in:'в Санкт-Петербурге',lat:59.9386,lon:30.3141,tz:3}];
+// g: род (f, m), v: винительный/творительный не нужны, c: цвет, how: как узнать, tel: что видно в оптику
+const P=[
+ {k:'Mercury',n:'Меркурий',i:'Меркурием',f:0,c:'#d9b99a',how:'Неяркая точка низко в зареве зари',tel:'в телескоп виден крошечный диск с фазой'},
+ {k:'Venus',n:'Венера',i:'Венерой',f:1,c:'#fff3cf',how:'Ослепительно белая, ярче всех звёзд и планет',tel:'в телескоп видна фаза, как у Луны'},
+ {k:'Mars',n:'Марс',i:'Марсом',f:0,c:'#ff8157',how:'Заметно рыжая точка, светит ровно',tel:'в телескоп виден оранжевый диск'},
+ {k:'Jupiter',n:'Юпитер',i:'Юпитером',f:0,c:'#f6c98d',how:'Очень яркая желтоватая точка, почти не мерцает',tel:'в бинокль видны четыре спутника'},
+ {k:'Saturn',n:'Сатурн',i:'Сатурном',f:0,c:'#e6d27a',how:'Спокойная желтоватая точка, как яркая звезда',tel:'в небольшой телескоп видны кольца'},
+ {k:'Uranus',n:'Уран',i:'Ураном',f:0,c:'#93dfe4',how:'Слабая голубоватая точка, похожа на звезду',tel:'нужен бинокль и тёмное небо',b:1},
+ {k:'Neptune',n:'Нептун',i:'Нептуном',f:0,c:'#7f9dff',how:'Очень слабая голубая точка',tel:'нужен телескоп или сильный бинокль',b:1}];
+const EYE=P.filter(p=>!p.b);
+const MG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const DIR=['север','северо-восток','восток','юго-восток','юг','юго-запад','запад','северо-запад'],ON=['на севере','на северо-востоке','на востоке','на юго-востоке','на юге','на юго-западе','на западе','на северо-западе'];
+const CON={Ari:'Овен',Tau:'Телец',Gem:'Близнецы',Cnc:'Рак',Leo:'Лев',Vir:'Дева',Lib:'Весы',Sco:'Скорпион',Oph:'Змееносец',Sgr:'Стрелец',Cap:'Козерог',Aqr:'Водолей',Psc:'Рыбы',Cet:'Кит',Ori:'Орион',Sex:'Секстант',Aur:'Возничий',Crv:'Ворон',Crt:'Чаша',Hya:'Гидра',Sct:'Щит',Peg:'Пегас',CMi:'Малый Пёс'};
+// Яркие звёзды: прямое восхождение (ч), склонение (°), блеск, имя
+const ST=[[6.752,-16.72,-1.4,'Сириус'],[14.261,19.18,-.1,'Арктур'],[18.616,38.78,0,'Вега'],[5.278,46,.1,'Капелла'],[5.242,-8.2,.2,'Ригель'],[7.655,5.22,.4,'Процион'],[5.92,7.41,.5,'Бетельгейзе'],[19.846,8.87,.8,'Альтаир'],[4.599,16.51,.9,'Альдебаран'],[13.42,-11.16,1,'Спика'],[16.49,-26.43,1.1,'Антарес'],[20.691,45.28,1.2,'Денеб'],[22.961,-29.62,1.2,'Фомальгаут'],[7.755,28.03,1.2,'Поллукс'],[10.14,11.97,1.4,'Регул'],[7.577,31.89,1.6,'Кастор'],[2.53,89.26,2,'Полярная'],[6.977,-28.97,1.5],[5.419,6.35,1.6],[5.438,28.61,1.6],[17.56,-37.1,1.6],[5.604,-1.2,1.7],[5.679,-1.94,1.7],[5.533,-.3,2.2],[5.796,-9.67,2.1],[12.9,55.96,1.8],[11.062,61.75,1.8],[11.031,56.38,2.3],[11.897,53.69,2.4],[12.257,57.03,3.3],[13.399,54.93,2.2],[13.792,49.31,1.9],[18.403,-34.38,1.8],[3.405,49.86,1.8],[7.14,-26.39,1.8],[6.629,16.4,1.9],[5.992,44.95,1.9],[10.333,19.84,2],[9.46,-8.66,2],[.726,-17.99,2],[2.12,23.46,2],[6.378,-17.96,2],[18.921,-26.3,2],[3.136,40.96,2.1],[2.065,42.33,2.1],[.14,29.09,2.1],[11.818,14.57,2.1],[14.845,74.16,2.1],[1.162,35.62,2.1],[17.582,12.56,2.1],[15.578,26.71,2.2],[17.943,51.49,2.2],[20.37,40.26,2.2],[.675,56.54,2.2],[.153,59.15,2.3],[.945,60.72,2.5],[1.43,60.24,2.7],[1.907,63.67,3.4]];
+// Линии: Ковш, Кассиопея, Орион (по прямому восхождению звёзд)
+const LN=[[13.792,13.399,12.9,12.257,11.062,11.031,11.897,12.257],[.153,.675,.945,1.43,1.907],[5.92,5.679,5.796,5.242,5.533,5.419,5.92],[5.679,5.604,5.533]].map(l=>l.map(r=>ST.findIndex(s=>s[0]===r)));
+const p2=n=>String(n).padStart(2,'0'),iso=d=>new Date(d).toISOString().slice(0,10),dm=d=>{d=new Date(d);return d.getUTCDate()+' '+MG[d.getUTCMonth()]},yOf=d=>new Date(d).getUTCFullYear();
+const MIN=Date.UTC(2015,0,2),MAX=Date.UTC(2050,11,31),now=()=>Date.now();
+const hm=(t,tz)=>{const m=((Math.round(t/6e4)+tz*60)%1440+1440)%1440;return p2(m/60|0)+':'+p2(m%60)},num=(x,d=1)=>x.toFixed(d).replace('.',',').replace('-','−');
+const lday=(t,c)=>Math.floor((t+c.tz*H)/D)*D,wrap=x=>((x+180)%360+360)%360-180;
+// Солнце (Меёс, гл. 25), точность около 0,01°
+function sun(t){const jd=t/D+2440587.5,T=(jd+69/86400-2451545)/36525,L=280.46646+36000.76983*T,M=(357.52911+35999.05029*T)*R,
+ c=(1.914602-.004817*T)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M),o=(125.04-1934.136*T)*R,
+ l=(L+c-.00569-.00478*Math.sin(o))*R,e=(23.439291-.0130042*T+.00256*Math.cos(o))*R,th=280.46061837+360.98564736629*(jd-2451545)-.00478*Math.sin(o)*Math.cos(e);
+ return{ra:Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l))/R,dec:Math.asin(Math.sin(e)*Math.sin(l))/R,th}}
+// Высота и азимут по экваториальным координатам (градусы)
+function pos(c,ra,dec,th){const h=(th+c.lon-ra)*R,f=c.lat*R,d=dec*R,a=Math.asin(Math.sin(f)*Math.sin(d)+Math.cos(f)*Math.cos(d)*Math.cos(h))/R;
+ return{a,z:(Math.atan2(-Math.cos(d)*Math.sin(h),Math.sin(d)*Math.cos(f)-Math.cos(d)*Math.cos(h)*Math.sin(f))/R+360)%360}}
+const refr=a=>a>-1?a+1.02/Math.tan((a+10.3/(a+5.11))*R)/60:a;
+const sunP=(c,t)=>{const s=sun(t);return pos(c,s.ra,s.dec,s.th)};
+function noon(c,d){let t=d+12*H-c.lon/15*H;for(let i=0;i<3;i++){const s=sun(t);t-=wrap(s.th+c.lon-s.ra)/360.9856*D}return t}
+function cross(c,n,a,sg){let t=n+sg*D/4;for(let i=0;i<7;i++){const s=sun(t),f=c.lat*R,x=(Math.sin(a*R)-Math.sin(f)*Math.sin(s.dec*R))/(Math.cos(f)*Math.cos(s.dec*R));if(Math.abs(x)>1)return null;t+=wrap(sg*Math.acos(x)/R-wrap(s.th+c.lon-s.ra))/360.9856*D}return t}
+const memo=(f,m={})=>(...a)=>m[a.map(x=>x.k??x).join()]??=f(...a);
+const night=memo((c,d)=>({s:cross(c,noon(c,d),-.8333,1),r:cross(c,noon(c,d+D),-.8333,-1)}));
+// Планеты: точные координаты на 0 ч UTC каждого дня, внутри суток линейно
+const O=new A.Observer(50,50,0),oc=memo(c=>new A.Observer(c.lat,c.lon,0));
+const eph=memo((p,d)=>{const t=new Date(d),e=A.Equator(p.k,t,O,true,true),i=A.Illumination(p.k,t);return{ra:e.ra*15,dec:e.dec,mag:i.mag,fr:i.phase_fraction}});
+const at=(p,t)=>{const d=Math.floor(t/D)*D,f=(t-d)/D,a=eph(p,d),b=eph(p,d+D);return{ra:a.ra+wrap(b.ra-a.ra)*f,dec:a.dec+(b.dec-a.dec)*f,mag:a.mag+(b.mag-a.mag)*f,fr:a.fr}};
+const plP=(c,p,t,th=sun(t).th)=>{const e=at(p,t),q=pos(c,e.ra,e.dec,th);q.a=refr(q.a);q.mag=e.mag;return q};
+// Видимость: порог высоты и глубина Солнца по блеску планеты
+const dep=(p,m)=>p.b?13:Math.max(2,6.5+1.2*m),lim=p=>p.b?15:5;
+const sees=(c,p,t)=>{const s=sun(t),q=plP(c,p,t,s.th);return q.a>=lim(p)&&-pos(c,s.ra,s.dec,s.th).a>=dep(p,q.mag)};
+const grid=memo((c,d,st)=>{const n=night(c,d),o=[];for(let t=Math.ceil(n.s/st)*st;t<=n.r;t+=st){const s=sun(t);o.push([t,s.th,-pos(c,s.ra,s.dec,s.th).a])}return o});
+const segs=memo((c,p,d,st)=>{const o=[];let a=null,b;for(const[t,th,sd]of grid(c,d,st)){const q=plP(c,p,t,th);if(q.a>=lim(p)&&sd>=dep(p,q.mag)){a??=t;b=t}else if(a!==null){o.push([a,b]);a=null}}if(a!==null)o.push([a,b]);return o.filter(([x,y])=>y-x>=10*6e4)});
+const moon=memo((c,t)=>{const e=A.Equator('Moon',new Date(t),oc(c),true,true),s=sun(t),q=pos(c,e.ra*15,e.dec,s.th);return{ra:e.ra*15,dec:e.dec,a:refr(q.a),z:q.z}});
+const sepr=(a,b)=>Math.acos(Math.min(1,Math.sin(a.dec*R)*Math.sin(b.dec*R)+Math.cos(a.dec*R)*Math.cos(b.dec*R)*Math.cos((a.ra-b.ra)*R)))/R;
+const wd=(z,L=DIR)=>L[Math.round(z/45)%8];
+const midn=(c,d)=>d+D-c.tz*H;
+// Состояние
+const mem={get:k=>{try{return localStorage.getItem(k)}catch{}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let pick=['tas','spb','all'].includes(mem.get('city'))?mem.get('city'):'tas';
+const V=()=>C.filter(c=>pick==='all'||c.k===pick);
+// До восхода Солнца текущей считается ночь, начавшаяся вчера
+const curNight=c=>{const d=lday(now(),c);return now()<night(c,d-D).r?d-D:d};
+let sel=curNight(V()[0]),T={},hand={};
+const live=c=>{const n=night(c,sel);return now()>=n.s&&now()<=n.r};
+const info=c=>{const L=P.map(p=>({p,s:segs(c,p,sel,6e4)})).filter(x=>x.s.length).sort((a,b)=>a.s[0][0]-b.s[0][0]),e=L.filter(x=>!x.p.b);
+ return{eve:e.filter(x=>x.s[0][0]<midn(c,sel)),late:e.filter(x=>x.s[0][0]>=midn(c,sel)),bin:L.filter(x=>x.p.b)}};
+function best(c){const I=info(c),L=I.eve.length?I.eve:I.late,n=night(c,sel),end=I.eve.length?Math.min(n.r,midn(c,sel)):n.r;let m=0,a=0,b=0;
+ if(!L.length)return Math.round((n.s+n.r)/2/6e4)*6e4;
+ for(let t=Math.ceil(n.s/3e5)*3e5;t<=end;t+=3e5){const k=L.filter(x=>x.s.some(([u,v])=>t>=u&&t<=v)).length;if(k>m){m=k;a=b=t}else if(k===m&&t===b+3e5)b=t}
+ return a+Math.min(45*6e4,Math.floor((b-a)/6e5)*3e5)}
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' и '+a.at(-1);
+const vis=L=>(L.length>1?'видны ':L[0].p.f?'видна ':'виден ')+join(L.map(x=>x.p.n));
+// Цвет неба: верх и низ по глубине Солнца
+const SK=[[0,'2f5f9e','f3a56b'],[3,'28447f','d98a68'],[6,'1f2d64','a0637a'],[10,'151d4a','4a3f72'],[14,'0f1539','232a5a'],[18,'0b0f2c','171d45'],[90,'090c25','141a3e']].map(([a,...h])=>[a,h.map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)))]);
+const sky=(s,j)=>{s=Math.max(0,s);let i=1;while(SK[i][0]<s)i++;const[p,u]=SK[i-1],[q,v]=SK[i],f=(s-p)/(q-p);return`rgb(${u[j].map((x,n)=>Math.round(x+(v[j][n]-x)*f))})`};
+const phase=(r,k,wax)=>{const x=r*Math.abs(1-2*k);return`<circle r="${r}" fill="#3a3f63"/><path transform="scale(${wax?1:-1},1)" d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${x} ${r} 0 0 ${k<.5?0:1} 0 ${-r}" fill="#fbf6e2"/>`};
+// Силуэты горизонта: горы у Ташкента, купола и шпили у Петербурга
+const sil=(c,W,y)=>{let d=`M0 ${y+60}L0 ${y-2}`;
+ if(c.k==='tas')for(let x=0;x<=W;x+=8){const z=x/W*360,m=Math.exp(-(((z-65)/45)**2));d+=`L${x} ${(y-2-m*(9+4*Math.abs(Math.sin(z*.21))+3*Math.sin(z*.53))-1.5*Math.abs(Math.sin(z*.9))).toFixed(1)}`}
+ else for(let x=0,i=0;x<W;x+=22,i++){const h=3+(i*7%5),u=x+11,q=y-h;d+=`L${x} ${q}`;if(i%9===4)d+=`L${u-6} ${q}L${u-6} ${q-3}Q${u-6} ${q-10} ${u} ${q-11}L${u} ${q-15}L${u} ${q-11}Q${u+6} ${q-10} ${u+6} ${q-3}L${u+6} ${q}`;else if(i%9===8)d+=`L${u-2} ${q}L${u} ${q-16}L${u+2} ${q}`;d+=`L${x+22} ${q}`}
+ return d+`L${W} ${y+60}Z`};
+function pano(c){const sv=$('p-'+c.k).querySelector('svg'),W=sv.clientWidth,hor=W<560?300:Math.min(430,W*.33),Ht=hor+46,t=T[c.k],s=sunP(c,t),sd=-s.a,th=sun(t).th,X=z=>z/360*W,Y=a=>hor-a/90*(hor-14);sv.setAttribute('height',Ht);
+ const box=[],lab=(x,y,r,s,st='',must)=>{const w=s.length*(must?10:7.4)+6;for(const[lx,ly]of[[x+r+5,y+5],[x-r-5-w,y+5],[x-w/2,y-r-8],[x-w/2,y+r+18]]){const b=[lx,ly-14,lx+w,ly+4];if(b[0]<2||b[2]>W-2||b[3]>hor-1||b[1]<0)continue;if(box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;box.push(b);return`<text x="${lx}" y="${ly}" style="${st}">${s}</text>`}return''};
+ const now5=EYE.filter(p=>sees(c,p,t)).map(p=>({p,...plP(c,p,t,th)})),m=moon(c,t),mx=X(m.z),my=Y(m.a),mu=m.a>1;
+ now5.forEach(q=>{q.x=X(q.z);q.y=Y(q.a);q.r=Math.max(3.6,Math.min(9,6.4-q.mag*.9));box.push([q.x-q.r,q.y-q.r,q.x+q.r,q.y+q.r])});if(mu)box.push([mx-13,my-13,mx+13,my+13]);
+ let g='',tr='',pl='',tx='',stx='';
+ for(const h of[30,60])g+=`<path d="M0 ${Y(h)}H${W}" stroke="#fff" opacity=".13" stroke-dasharray="2 6"/><text x="4" y="${Y(h)-4}" style="fill:#cfd4f2">${h}°</text>`;
+ for(const{p,s}of[...info(c).eve,...info(c).late])for(const[a,b]of s){let d='',lx=null;for(let u=a;;u=Math.min(b,u+12e5)){const q=plP(c,p,u),x=X(q.z);d+=(lx===null||Math.abs(x-lx)>W/2?'M':'L')+x.toFixed(1)+' '+Y(q.a).toFixed(1);lx=x;if(u>=b)break}tr+=`<path d="${d}" fill="none" stroke="${p.c}" stroke-width="1.5" opacity=".4"/>`}
+ for(const q of now5){pl+=`<circle cx="${q.x}" cy="${q.y}" r="${q.r*2.6}" fill="${q.p.c}" opacity=".16"/><circle cx="${q.x}" cy="${q.y}" r="${q.r*1.6}" fill="${q.p.c}" opacity=".28"/><circle cx="${q.x}" cy="${q.y}" r="${q.r}" fill="${q.p.c}"/>`;tx+=lab(q.x,q.y,q.r+3,q.p.n,'font-size:17px;font-weight:700;fill:#fff',1)}
+ if(mu){const ph=A.MoonPhase(new Date(t)),k=(1-Math.cos(ph*R))/2;pl+=`<g transform="translate(${mx} ${my})">${phase(11,k,ph<180)}</g>`;tx+=lab(mx,my,12,'Луна','font-size:15px;fill:#fff',1)}
+ const S=ST.map(([ra,de,mg,n])=>{const q=pos(c,ra*15,de,th);return{x:X(q.z),y:Y(q.a),a:q.a,o:Math.min(1,Math.max(0,(sd-6-mg*1.4)/5)),mg,n}});
+ for(const l of LN)for(let i=1;i<l.length;i++){const a=S[l[i-1]],b=S[l[i]];if(a.a>1&&b.a>1&&Math.abs(a.x-b.x)<W/3)stx+=`<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="#b9c4ff" opacity="${.3*Math.min(a.o,b.o)}"/>`}
+ for(const q of S)if(q.a>1&&q.o>0){stx+=`<circle cx="${q.x}" cy="${q.y}" r="${Math.max(.9,2.3-q.mg*.5)}" fill="#fff" opacity="${q.o*.9}"/>`;if(q.n&&q.o>.4&&(W>700||q.mg<.3))tx+=lab(q.x,q.y,2,q.n,'fill:#b6bde4')}
+ const gl=Math.max(0,1-sd/16),gx=X(s.z),glow=[gx-W,gx,gx+W].map(x=>`<ellipse cx="${x}" cy="${hor}" rx="${W*.3}" ry="${hor*.5}" fill="url(#w${c.k})"/>`).join('');
+ const D8=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'],F8=['Север','','Восток','','Юг','','Запад',''];let cp='';for(let i=0;i<=8;i++){const x=X(i*45),n=W<700?D8[i%8]:F8[i%8]||D8[i%8];cp+=`<path d="M${x} ${hor}v7" stroke="#cfd4f2"/><text x="${i===0?6:i===8?W-6:x}" y="${hor+28}" text-anchor="${i===0?'start':i===8?'end':'middle'}" style="fill:${i%2?'var(--mute)':'#fff'};font-size:${i%2?13:16}px;font-weight:${i%2?400:700}">${n}</text>`}
+ sv.innerHTML=`<defs><linearGradient id="k${c.k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky(sd,0)}"/><stop offset="1" stop-color="${sky(Math.max(sd,10),1)}"/></linearGradient><radialGradient id="w${c.k}"><stop offset="0" stop-color="${sky(sd,1)}" stop-opacity="${gl}"/><stop offset="1" stop-color="${sky(sd,1)}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${hor}" fill="url(#k${c.k})"/>${glow}${g}${stx}${tr}${pl}${tx}<path d="${sil(c,W,hor)}" fill="#080a1a"/>${cp}`;
+ const tl=now5.sort((a,b)=>a.mag-b.mag).map(q=>`${q.p.n} ${wd(q.z,ON)}, ${Math.round(q.a)}°`);
+ $('t-'+c.k).textContent=hm(t,c.tz);$('w-'+c.k).textContent=tl.length?tl.join('; ')+(mu?`. Луна ${wd(m.z,ON)}, ${Math.round(m.a)}°.`:'.'):'В этот момент планет не видно.';
+ const k=now5.length;$('y0-'+c.k).textContent=hand[c.k]?'Выбранное время':live(c)?'Сейчас':!k?'Середина ночи':`Лучшее время ${t<=midn(c,sel)?'вечера':'ночи'}: ${k>1?`видно сразу ${k} ${k<5?'планеты':'планет'}`:'планету проще всего найти'}`;
+ const n=night(c,sel);document.querySelectorAll(`#s-${c.k} .cur`).forEach(e=>e.style.left=`calc(${(t-n.s)/(n.r-n.s)*100}% - 1px)`);const r=$('r-'+c.k);r.value=Math.round((t-n.s)/6e4);r.setAttribute('aria-valuetext',hm(t,c.tz))}
+// Рисунок планеты
+const pic=(p,fr,id,eve)=>{const shade=()=>{const k=1-fr,x=30*Math.abs(1-2*k);return`<path transform="translate(38 38) scale(${eve?-1:1} 1)" d="M0 -31A31 31 0 0 1 0 31A${x} 31 0 0 ${k<.5?0:1} 0 -31" fill="#0c0f26" opacity=".82"/>`};const g=(a,b,x='')=>`<defs><radialGradient id="${id}" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient><clipPath id="${id}c"><circle cx="38" cy="38" r="${p.k==='Saturn'?20:30}"/></clipPath></defs>${x}`,ball=(r=30)=>`<circle cx="38" cy="38" r="${r}" fill="url(#${id})"/>`,band=(y,h,c)=>`<path clip-path="url(#${id}c)" d="M0 ${y}Q38 ${y+5} 76 ${y}V${y+h}Q38 ${y+h+5} 0 ${y+h}Z" fill="${c}"/>`;
+ const b={Mercury:()=>g('#dcc8b4','#6b5a4e')+ball()+[[28,28,5],[48,44,7],[30,52,4],[50,24,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#5c4c42" opacity=".45"/>`).join('')+shade(),
+  Venus:()=>g('#fffbe8','#c89c56')+ball()+band(24,5,'#fff6')+band(42,6,'#b98a4a44')+shade(),
+  Mars:()=>g('#ff9c6b','#8a3018')+ball()+`<path clip-path="url(#${id}c)" d="M12 40Q26 32 38 42T68 38Q56 54 38 50T12 40Z" fill="#6d2614" opacity=".5"/><ellipse clip-path="url(#${id}c)" cx="38" cy="9" rx="13" ry="5" fill="#fff"/>`,
+  Jupiter:()=>g('#ffeed0','#a8713f')+ball()+band(20,5,'#9a5a3399')+band(29,3,'#fff5')+band(40,7,'#9a5a3399')+band(54,4,'#9a5a3366')+`<ellipse cx="50" cy="49" rx="6" ry="3.6" fill="#c2492f"/>`,
+  Saturn:()=>g('#fff0bd','#a07f3a',`<path d="M2 45A37 9 -14 0 1 74 31" fill="none" stroke="#cdb77a" stroke-width="5"/>`)+ball(20)+band(32,3,'#a8833f66')+`<path d="M2 45A37 9 -14 0 0 74 31" fill="none" stroke="#efdca2" stroke-width="5"/>`,
+  Uranus:()=>g('#d8fbfb','#3d8f9c')+ball(24),Neptune:()=>g('#a9c0ff','#2b3fa8')+ball(24)}[p.k]();
+ return`<svg viewBox="0 0 76 76" width="100%" aria-hidden="true">${b}</svg>`};
+function peak(c,p,s){let m={a:-9};for(const[a,b]of s)for(let t=a;t<=b;t+=3e5){const q=plP(c,p,t);if(q.a>m.a)m={...q,t}}return m}
+function row(c,{p,s}){const a=s[0][0],b=s.at(-1)[1],q=plP(c,p,a),z=plP(c,p,b),m=peak(c,p,s),e=at(p,m.t),cn=CON[A.Constellation(e.ra/15,e.dec).symbol],mt=moon(c,m.t),sp=sepr(e,mt),L=lim(p)+.6;
+ const cell=(n,t,w)=>`<div><dt>${n}</dt><dd><b>${hm(t,c.tz)}</b>${wd(w.z)}, ${Math.round(w.a)}°</dd></div>`;
+ const fr=p.k==='Venus'||p.k==='Mercury'?`, освещено ${Math.round(e.fr*100)}% диска`:'';
+ return`<div class="pl"><div class="pic">${pic(p,e.fr,c.k+p.k,wrap(e.ra-sun(m.t).ra)>0)}</div><div><h3>${p.n}</h3><p>${p.how}${m.a<12&&!p.b?'. Стоит низко, нужен открытый горизонт':''}${sp<8&&mt.a>0?'. Рядом Луна':''}.</p><p class="mute">Блеск ${num(e.mag)}${cn?', созвездие '+cn:''}; ${p.tel}${fr}.</p>
+ <dl>${cell(q.a<L?'Поднимается':'Появляется',a,q)}${m.t-a>9e5&&b-m.t>9e5?cell('Выше всего',m.t,m):''}${cell(z.a<L?'Заходит':'Тает в заре',b,z)}</dl></div><div class="cv" data-p="${p.k}"><svg height="136" role="img" aria-label="Высота за ночь: ${p.n}"></svg><div class="cur"></div></div></div>`}
+function curve(c,x){const e=document.querySelector(`#s-${c.k} [data-p=${x.p.k}] svg`),W=e.clientWidth;if(!W)return;const n=night(c,sel),X=t=>(t-n.s)/(n.r-n.s)*W,Y=a=>112-Math.max(0,a)/90*104,id='c'+c.k+x.p.k;let st='',d='',f='',h='';
+ for(let i=0;i<=24;i++)st+=`<stop offset="${i/24}" stop-color="${sky(-sunP(c,n.s+(n.r-n.s)*i/24).a,1)}"/>`;
+ for(let i=0,on=0;i<=120;i++){const t=n.s+(n.r-n.s)*i/120,q=plP(c,x.p,t);if(q.a>0){d+=(on?'L':'M')+X(t).toFixed(1)+' '+Y(q.a).toFixed(1);on=1}else on=0}
+ for(const[a,b]of x.s){let g=`M${X(a)} 112`;for(let i=0;i<=60;i++){const t=a+(b-a)*i/60;g+=`L${X(t).toFixed(1)} ${Y(plP(c,x.p,t).a).toFixed(1)}`}f+=`<path d="${g}L${X(b)} 112Z" fill="${x.p.c}" opacity=".5"/><path d="${g.replace(/^M\S+ 112L/,'M')}" fill="none" stroke="${x.p.c}" stroke-width="3"/>`}
+ const sp=(n.r-n.s)/H/W*46>1.5?3:(n.r-n.s)/H>9?2:1;for(let t=Math.ceil((n.s+c.tz*H)/H)*H-c.tz*H;t<n.r;t+=H)if(((t/H+c.tz)%24)%sp===0&&X(t)>18&&X(t)<W-18)h+=`<path d="M${X(t)} 112v5" stroke="var(--mute)"/><text x="${X(t)}" y="131" text-anchor="middle">${hm(t,c.tz)}</text>`;
+ e.innerHTML=`<defs><linearGradient id="${id}">${st}</linearGradient></defs><rect width="${W}" height="112" rx="8" fill="url(#${id})"/><path d="M0 ${Y(30)}H${W}M0 ${Y(60)}H${W}" stroke="#fff" opacity=".14" stroke-dasharray="2 6"/><text x="5" y="${Y(30)-3}" style="fill:#dfe3fa">30°</text><text x="5" y="${Y(60)-3}" style="fill:#dfe3fa">60°</text><path d="${d}" fill="none" stroke="#fff" opacity=".35"/>${f}${h}`}
+// Ближайший вечер или утро, когда невидимая планета появится
+function when(c,p){for(let d=sel+D;d<sel+400*D;d+=D)for(const[a,b]of segs(c,p,d,6e5))if(b-a>=12e5)return`${p.n} ${p.f?'станет видна':'станет виден'} ${a<midn(c,d)?dm(d)+' вечером':dm(d+D)+(sunP(c,a).a>-20&&a>midn(c,d)+3*H?' под утро':' ночью')}`;return''}
+function city(c){const I=info(c),n=night(c,sel),td=sel===lday(now(),c),day=td?'Сегодня вечером':`Вечером ${dm(sel)}`;
+ $('s-'+c.k).querySelector('.head').innerHTML=`<p class="mute city">${c.n}, ночь на ${dm(sel+D)} ${yOf(sel+D)}</p><h2>${I.eve.length?`${day} ${vis(I.eve)}`:`${day} планет не видно`}</h2>${I.late.length?`<p style="font-size:18px">После полуночи ${I.eve.length?'ещё ':''}${vis(I.late)}.</p>`:''}`;
+ const no=EYE.filter(p=>![...I.eve,...I.late].some(x=>x.p===p)).map(p=>when(c,p)).filter(Boolean);
+ const open=$('b-'+c.k)?.open;
+ $('l-'+c.k).innerHTML=(I.eve.length?`<p class="group">Вечером</p>${I.eve.map(x=>row(c,x)).join('')}`:'')+(I.late.length?`<p class="group">После полуночи</p>${I.late.map(x=>row(c,x)).join('')}`:'')
+  +(I.bin.length?`<details class="bin" id="b-${c.k}"${open?' open':''}><summary>${join(I.bin.map(x=>x.p.n))}: только в оптику</summary>${I.bin.map(x=>row(c,x)).join('')}</details>`:'')+(no.length?`<p class="none">${no.join('. ')}.</p>`:'');
+ const r=$('r-'+c.k);r.max=Math.round((n.r-n.s)/6e4);let g=[];for(let i=0;i<=16;i++)g.push(sky(-sunP(c,n.s+(n.r-n.s)*i/16).a,1));r.style.setProperty('--g',`linear-gradient(90deg,${g})`);
+ $('e-'+c.k).innerHTML=`<span>Заход Солнца ${hm(n.s,c.tz)}</span><span>Восход ${hm(n.r,c.tz)}</span>`;$('n-'+c.k).hidden=!live(c);
+ const cv=()=>[...I.eve,...I.late,...I.bin].forEach(x=>curve(c,x));cv();const b=$('b-'+c.k);if(b)b.ontoggle=()=>{cv();pano(c)};
+ if(!hand[c.k])T[c.k]=live(c)?Math.round(now()/6e4)*6e4:best(c);pano(c)}
+$('cities').innerHTML=C.map(({k,n})=>`<section id="s-${k}" style="--c:var(--${k})"><div class="in head"></div><div class="pan" id="p-${k}"><svg role="img" aria-label="Панорама неба с планетами, ${n}"></svg></div><div class="in"><div class="time"><p class="why" id="y0-${k}"></p><output id="t-${k}" for="r-${k}"></output><input type="range" id="r-${k}" min="0" max="900" step="1" aria-label="Время ночи, ${n}"><button id="n-${k}">Сейчас</button><p id="w-${k}"></p></div><div class="ends mute" id="e-${k}"></div><div id="l-${k}" style="margin-top:14px"></div></div></section>`).join('');
+// Сближения: минимальное расстояние за ночь, пока оба светила видны
+function meets(c){const L=[],raw={};for(let d=sel;d<sel+182*D;d+=D){const S=EYE.map(p=>[p,segs(c,p,d,6e5)]).filter(x=>x[1].length);
+  const put=(k,t,s,z)=>{const o=(raw[k]??=[]),e=o.at(-1);if(e&&e.d===d){if(s<e.s)Object.assign(e,{t,s,z})}else o.push({d,t,s,z})};
+  S.forEach(([p,s],i)=>{const e0=at(p,s[0][0]),m0=moon(c,d+D);if(sepr(e0,m0)<16)for(const[a,b]of s)for(let t=a;t<=b;t+=18e5){const m=moon(c,t);if(m.a>3)put(p.k+'+',t,sepr(at(p,t),m),plP(c,p,t))}
+   S.slice(i+1).forEach(([q,u])=>{if(sepr(e0,at(q,u[0][0]))<4)for(const[a,b]of s)for(let t=a;t<=b;t+=18e5)if(u.some(([x,y])=>t>=x&&t<=y))put(p.k+'+'+q.k,t,sepr(at(p,t),at(q,t)),plP(c,p,t))})})}
+ for(const k in raw){const[a,b]=k.split('+'),p=P.find(x=>x.k===a),q=P.find(x=>x.k===b);let run=[];const fl=()=>{if(run.length){const m=run.reduce((x,y)=>y.s<x.s?y:x);if(m.s<(q?3:6))L.push({...m,n:q?`${p.n} и ${q.n}`:`Луна и ${p.n}`})}run=[]};
+  for(const e of raw[k]){if(run.length&&e.d-run.at(-1).d>3*D)fl();run.push(e)}fl()}
+ return L.sort((x,y)=>x.t-y.t)}
+const two=e=>e.classList.toggle('two',pick==='all');
+function events(){two($('ev'));$('ev').innerHTML=V().map(c=>{const L=meets(c),it=e=>`<div><button data-d="${e.d}" data-t="${e.t}" data-c="${c.k}">${dm(lday(e.t,c))}</button><p><b>${e.n}</b><span class="mute">${hm(e.t,c.tz)}, ${wd(e.z.z)}, высота ${Math.round(e.z.a)}°, между ними ${num(e.s)}°</span></p></div>`;
+ return`<div>${pick==='all'?`<h3 class="city" style="--c:var(--${c.k})">${c.n}</h3>`:''}<div class="ev${pick==='all'?'':' two'}">${L.slice(0,8).map(it).join('')||'<p>В ближайшие полгода заметных сближений не будет.</p>'}</div>${L.length>8?`<details class="bin"><summary>Более поздние</summary><div class="ev${pick==='all'?'':' two'}">${L.slice(8).map(it).join('')}</div></details>`:''}</div>`}).join('')}
+const note=memo((p,d)=>{const s=new Date(d+12*H);if(p.k==='Venus'||p.k==='Mercury'){const e=A.SearchMaxElongation(p.k,s),t=+e.time.date;return`Дальше всего от Солнца ${dm(t+3*H)} ${yOf(t+3*H)}: ${Math.round(e.elongation)}°, ${e.visibility==='evening'?'вечернее':'утреннее'} небо`}
+ const t=+A.SearchRelativeLongitude(p.k,0,s).date;return`Противостояние ${dm(t+3*H)} ${yOf(t+3*H)}: ярче всего и на небе всю ночь`});
+const Y0=15,YH=19.5,N=365;
+function year(){two($('yr'));$('yr').innerHTML=V().map(c=>`<div>${pick==='all'?`<h3 class="city" style="--c:var(--${c.k})">${c.n}</h3>`:''}${EYE.map(p=>`<div class="yp"><h4>${p.n}</h4><p class="mute">${note(p,sel)}</p><div class="plot" data-c="${c.k}" data-p="${p.k}"><canvas role="img" aria-label="Видимость по дням года: ${p.n}, ${c.n}"></canvas>${[18,24,30].map(h=>`<span style="top:${(h-Y0)/YH*104}px">${p2(h%24)}:00</span>`).join('')}<svg></svg><div class="tip" hidden></div></div></div>`).join('')}</div>`).join('');
+ for(const b of document.querySelectorAll('.plot')){const c=C.find(x=>x.k===b.dataset.c),p=P.find(x=>x.k===b.dataset.p),cv=b.querySelector('canvas'),W=b.clientWidth,r=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d'),w=W/N;cv.width=W*r;cv.height=104*r;g.scale(r,r);g.fillStyle='#39447c';g.fillRect(0,0,W,104);
+  const y=(t,d)=>((t-d)/H+c.tz-Y0)/YH*104;for(let i=0;i<N;i++){const d=sel+i*D,n=night(c,d),x0=Math.round(i*w*r)/r,x1=Math.round((i+1)*w*r)/r-x0;g.fillStyle='#0b0e26';g.fillRect(x0,y(n.s,d),x1,y(n.r,d)-y(n.s,d));g.fillStyle=p.c;for(const[u,v]of segs(c,p,d,6e5))g.fillRect(x0,y(u,d),x1,y(v,d)-y(u,d))}
+  g.fillStyle='#ffffff40';for(const h of[18,24,30])g.fillRect(0,(h-Y0)/YH*104,W,1);
+  let s='';for(let i=0,lx=-99;i<N;i++){const d=new Date(sel+i*D);if(d.getUTCDate()===1){const x=i*w;s+=`<path d="M${x} 0v5" stroke="var(--mute)"/>`;if(x-lx>38&&x<W-26){s+=`<text x="${x+2}" y="18">${MS[d.getUTCMonth()]}</text>`;lx=x}}}b.querySelector('svg').innerHTML=s;
+  const tip=b.querySelector('.tip'),di=e=>Math.max(0,Math.min(N-1,Math.floor((e.clientX-b.getBoundingClientRect().left)/w)));
+  b.onpointermove=e=>{const i=di(e),d=sel+i*D,s=segs(c,p,d,6e5);tip.innerHTML=`Ночь на ${dm(d+D)}<br>${s.length?s.map(([u,v])=>hm(u,c.tz)+'–'+hm(v,c.tz)).join(', '):'не видно'}`;tip.hidden=false;const x=i*w;tip.style.left=Math.max(4,x+14+tip.offsetWidth>W?x-14-tip.offsetWidth:x+14)+'px'};b.onpointerleave=()=>tip.hidden=true;b.onclick=e=>{go(sel+di(e)*D);top_()}}}
+const top_=()=>scrollTo({top:$('cities').offsetTop});
+let late=0;
+function all(){document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===pick));C.forEach(c=>$('s-'+c.k).hidden=!V().includes(c));$('date').value=iso(sel);$('prev').disabled=sel<=MIN;$('next').disabled=sel>=MAX;$('today').disabled=sel===curNight(V()[0]);V().forEach(city);clearTimeout(late);late=setTimeout(()=>{events();year()},60)}
+const go=d=>{sel=Math.max(MIN,Math.min(MAX,d));hand={};all()};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){const cur=sel===curNight(V()[0]);pick=b.dataset.c;mem.set('city',pick);if(cur)sel=curNight(V()[0]);all()}};
+$('prev').onclick=()=>go(sel-D);$('next').onclick=()=>go(sel+D);$('today').onclick=()=>go(curNight(V()[0]));
+$('date').onchange=e=>{const v=Date.parse(e.target.value);if(v>=MIN&&v<=MAX)go(v)};
+for(const c of C){$('r-'+c.k).oninput=e=>{hand[c.k]=1;T[c.k]=Math.round(night(c,sel).s/6e4)*6e4+e.target.value*6e4;pano(c)};$('n-'+c.k).onclick=()=>{hand[c.k]=0;T[c.k]=Math.round(now()/6e4)*6e4;pano(c)}}
+$('ev').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.d;hand={[b.dataset.c]:1};T[b.dataset.c]=+b.dataset.t;all();if(pick==='all')scrollTo({top:$('s-'+b.dataset.c).offsetTop});else top_()}};
+let lw=0;const ro=new ResizeObserver(()=>{if(lw&&lw!==innerWidth){V().forEach(city);year()}lw=innerWidth});ro.observe(document.body);
+let was=curNight(V()[0]);setInterval(()=>{const t=curNight(V()[0]);if(sel===was&&t!==was){was=t;go(t);return}was=t;for(const c of V()){$('n-'+c.k).hidden=!live(c);if(live(c)&&!hand[c.k]&&sel===curNight(c)){T[c.k]=Math.round(now()/6e4)*6e4;pano(c)}}},6e4);
+window.claude?.hot?.snapshot?.(()=>({sel:sel===curNight(V()[0])?null:sel}));
+const start=s=>{if(s?.sel)sel=s.sel;all()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
