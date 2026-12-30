@@ -12,12 +12,12 @@ header,footer{padding:clamp(18px,2.6vw,32px) clamp(16px,4vw,48px)}
 h1{margin:0;font-size:clamp(28px,4vw,46px);line-height:1.08;letter-spacing:-.02em}
 p{margin:0}header p{color:var(--mute);margin-top:6px;font-size:17px}
 main{flex:1;display:grid;grid-template-columns:1fr 1fr}
-main a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(480px,68vh,760px);padding:clamp(18px,3vw,48px) clamp(16px,4vw,48px);color:#fff;text-decoration:none;overflow:hidden}
+main a{position:relative;display:flex;flex-direction:column;min-height:clamp(500px,72vh,780px);padding:clamp(18px,3vw,48px) clamp(16px,4vw,48px);color:#fff;text-decoration:none;overflow:hidden}
 .sm{background:linear-gradient(#141a40,#2f3d80 48%,#a5627f 78%,#f0a06f)}
 .pl{background:linear-gradient(#070920,#141a45 62%,#29356f)}
-.art{position:absolute;inset:0;pointer-events:none}
-.art svg{position:absolute;inset:0;width:100%;height:100%}
-#moon{position:absolute;left:50%;top:6%;height:52%;aspect-ratio:1;max-width:80%;object-fit:contain;transform:translateX(-50%)}
+.sky{position:absolute;inset:0;width:100%;height:100%}
+.art{position:relative;flex:1;min-height:170px;margin-bottom:22px}
+#moon,.art svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .txt{position:relative;display:grid;gap:10px;justify-items:start}
 main a::before{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(#0a0d2400,#0a0d24e6 62%)}
 h2{margin:0;font-size:clamp(28px,3.4vw,44px);line-height:1.08;letter-spacing:-.02em}
@@ -27,16 +27,15 @@ h2{margin:0;font-size:clamp(28px,3.4vw,44px);line-height:1.08;letter-spacing:-.0
 main a:hover .btn{filter:brightness(1.06)}main a:active .btn{transform:translateY(2px);box-shadow:0 1px 0 #070918}
 main a:focus-visible{outline:4px solid #7ea4ff;outline-offset:-6px}
 footer{color:var(--mute);font-size:14px}footer p{max-width:110ch}footer a{color:#a9c4ff}
-@media(max-width:760px){main{grid-template-columns:1fr}main a{min-height:470px}}
+@media(max-width:760px){main{grid-template-columns:1fr}main a{min-height:540px}}
 </style></head><body>
 <header><h1>Астрономические дашборды</h1><p>Небо над Ташкентом и Санкт-Петербургом</p></header>
 <main>
 <a class="sm" href="sun-moon/"><div class="art"><canvas id="moon" width="640" height="640" aria-hidden="true"></canvas></div>
 <div class="txt"><h2>Солнце и Луна</h2><p>Восход и заход, длина дня и ночи, фазы Луны, равноденствия и затмения.</p><p id="ph"></p><span class="btn">Открыть «Солнце и Луну»</span></div></a>
-<a class="pl" href="planets/"><div class="art"><svg viewBox="0 0 600 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+<a class="pl" href="planets/"><svg class="sky" viewBox="0 0 600 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g id="st" fill="#fff"></g></svg><div class="art"><svg viewBox="50 60 500 330" aria-hidden="true">
 <defs><radialGradient id="j" cx=".3" cy=".3" r=".8"><stop offset=".25" stop-color="#0000"/><stop offset="1" stop-color="#060818" stop-opacity=".85"/></radialGradient>
 <linearGradient id="sa" x2="0" y2="1"><stop stop-color="#f3e2a6"/><stop offset=".5" stop-color="#dcc07c"/><stop offset="1" stop-color="#b8985c"/></linearGradient><clipPath id="cj"><circle cx="395" cy="265" r="112"/></clipPath></defs>
-<g id="st" fill="#fff"></g>
 <g clip-path="url(#cj)"><path fill="#ecd0a4" d="M280 150h230v230H280z"/><g fill="#b9774b"><path d="M280 212q115 16 230 0v20q-115 15-230 0z"/><path d="M280 274q115 18 230 0v28q-115 17-230 0z"/></g><path fill="#d9ab7a" d="M280 178q115 12 230 0v14q-115 12-230 0zM280 330q115 14 230 0v16q-115 12-230 0z"/><ellipse cx="438" cy="304" rx="24" ry="13" fill="#c4502f"/></g><circle cx="395" cy="265" r="113" fill="url(#j)"/>
 <g transform="rotate(-18 165 145)"><path d="M65 145a100 26 0 0 1 200 0" fill="none" stroke="#cdb279" stroke-width="13"/><circle cx="165" cy="145" r="54" fill="url(#sa)"/><circle cx="165" cy="145" r="54.500" fill="url(#j)"/><path d="M65 145a100 26 0 0 0 200 0" fill="none" stroke="#e8d29a" stroke-width="13"/></g>
 <circle cx="190" cy="345" r="34" fill="#d9683f"/><g fill="#a8482a"><ellipse cx="181" cy="358" rx="17" ry="6" transform="rotate(12 181 358)"/><ellipse cx="204" cy="341" rx="10" ry="5" transform="rotate(-20 204 341)"/></g><ellipse cx="188" cy="315" rx="10" ry="3" fill="#ffe6d6"/><circle cx="190" cy="345" r="34.500" fill="url(#j)"/>
